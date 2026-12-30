@@ -75,6 +75,9 @@ input[type=range]{width:100%;height:44px;margin:0;background:none;appearance:non
 #gems{position:absolute;bottom:5px;left:50%;transform:translateX(-50%);width:min(94%,560px);display:flex;gap:5px;justify-content:center;align-items:end}
 #gems svg{width:19px;height:19px;flex:none}
 #btl{position:absolute;right:max(76px,calc(50% - 220px));top:calc(var(--sf) - 42px);width:58px;height:56px;padding:0;background:none;animation:bob 3.6s ease-in-out infinite}
+#btl.new{animation-duration:1.8s}#btl.new::after{content:attr(data-n);position:absolute;right:-6px;top:-4px;min-width:24px;height:24px;border-radius:12px;background:var(--coral);color:var(--on);font:15px/24px Jua,sans-serif}#btl.new svg{filter:drop-shadow(0 0 7px #fff3a8) drop-shadow(0 0 3px #fff3a8)}
+.fr{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;color:#6b5320;font-size:16px;padding:14px 20px 0}.fr+p{padding-top:6px!important}.fb{padding:0 20px 18px;display:grid;gap:8px}.fb button{background:#ff8769;color:#3a1108}.fb button:disabled{background:#f1dca9;color:#5b4416;opacity:1}
+#btlS{display:grid;gap:12px}#btlS .f{display:grid;gap:4px}#btlE{color:light-dark(#b03417,#ff9d84)}#btlE:empty{display:none}
 .jaw{transform-origin:116px 126px;transition:transform .25s}.eat .jaw{transform:rotate(-20deg)}
 .mou{opacity:0}.eat .mou{opacity:1}.lid{opacity:0}.calm .lid{opacity:1}.calm .eye{opacity:0}
 @keyframes bob{50%{transform:translateY(-8px)}}
@@ -132,6 +135,57 @@ details p{margin-bottom:10px}
 <div id="toast" role="status" hidden></div>
 <script>
 {
+/* ── 유리병 편지: 엄마 앱과 아빠 앱에서 띄운 편지를 받는다. 수면 앱과 걱정고래가 함께 쓰는 부분 ──
+   서버에서 읽는 것은 가족 명단과 나에게 온 편지뿐이고, 올리는 것은 편지를 열었는지와 하트뿐이다. 이 앱에 적은 기록은 보내지 않는다.
+   편지 번호의 끝자리로 어느 앱의 유리병인지 구분한다. 아래 키는 공개용이고, 서버의 접근 규칙이 본인에게 온 편지만 내준다 */
+const BTL=(()=>{
+  const U='https://xjgkhrxdoixmqnzfphdu.supabase.co',K='sb_publishable__VzpPD2b6GAcS_HNT3kDEg_Wgc7ASi9';
+  const TAG={sleep:'b0771e01',whale:'b0771e02'},P='/rest/v1/';
+  let AU='',DB='',tag='',cb=()=>{},busy=null,err='',cls=['',''];
+  const rd=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}},rm=k=>{try{localStorage.removeItem(k)}catch{}};
+  const E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),au=()=>rd(AU),box=()=>{const b=rd(DB),a=au();return a&&b?.uid===a.uid?b:{uid:a?.uid,l:[],q:{},all:[]}};
+  const tell=()=>{try{const e=document.getElementById('btlS');if(e&&!e.contains(document.activeElement))e.innerHTML=form();cb()}catch(e){console.error(e)}};
+  async function api(p,o={},t){
+    const r=await fetch(U+p,{...o,cache:'no-store',signal:AbortSignal.timeout(15000),headers:{apikey:K,...(t?{Authorization:'Bearer '+t}:{}),...(o.body?{'Content-Type':'application/json'}:{}),...o.headers}}),x=await r.text();
+    let j=null;try{j=x?JSON.parse(x):null}catch{}
+    if(!r.ok)throw Object.assign(Error('서버 응답 '+r.status),{st:r.status,code:String(j?.error_code||j?.code||'')});return j}
+  const keep=j=>wr(AU,{uid:j.user.id,email:j.user.email||'',t:j.access_token,r:j.refresh_token,exp:Date.now()+(+j.expires_in||3600)*1000}),LOST=()=>Object.assign(Error(),{lost:1});
+  async function token(force){const a=au();if(!a||a.lost)throw LOST();if(!force&&a.exp-6e4>Date.now())return a.t;
+    try{const j=await api('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:JSON.stringify({refresh_token:a.r})});if(au()?.r!==a.r)throw LOST();keep(j);return j.access_token}
+    catch(e){if([400,401,403,404].includes(e.st)){const b=au();if(b&&b.r!==a.r&&!b.lost)return b.t;if(b)wr(AU,{...b,lost:1});throw LOST()}throw e}}
+  async function req(p,o){try{return await api(P+p,o,await token())}catch(e){if(e.st!==401)throw e;return api(P+p,o,await token(1))}}
+  const why=e=>e.lost?'로그인이 풀렸어요. 다시 로그인해 주세요.':e.st===404?'서버에 편지함이 아직 없어요.':e.st===429?'요청이 잠시 막혔어요. 조금 뒤에 다시 해 주세요.':e.st?'서버가 요청을 받지 않았어요. ('+(e.code||e.st)+')':navigator.onLine===false?'인터넷이 끊겨 있어요.':'서버에 연결하지 못했어요. 잠시 뒤에 다시 확인할게요.';
+  async function once(){const u=au()?.uid;if(!u||au().lost)return;const live=()=>au()?.uid===u;
+    try{const b=box();
+      if(!b.me||!(b.seen>Date.now()-6e5)){const f=await req('family?select=user_id,name,role&order=seq,name');if(!live())return;const m=f.find(x=>x.user_id===u);
+        if(m?.role!=='child'){logout();err=m?'부모님 계정이에요. 편지를 받을 아이 계정으로 로그인해 주세요.':'가족 명단에 없는 계정이에요.';return}
+        wr(DB,{...box(),me:m.name,all:f.map(x=>({user_id:x.user_id,name:x.name})),seen:Date.now()})}
+      for(const [i,v] of Object.entries(box().q||{})){await req('cheers?id=eq.'+i,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify(v)});if(!live())return;const z=box();
+        if(JSON.stringify(z.q?.[i])===JSON.stringify(v)){z.l=z.l.map(x=>x.id===i?{...x,...v}:x);delete z.q[i];wr(DB,z)}}
+      const l=await req(`cheers?select=id,from_id,body,made_at,read_at,heart&to_id=eq.${u}&order=made_at.desc&limit=300`);if(!live())return;
+      wr(DB,{...box(),l:l.filter(x=>String(x.id).endsWith(tag)).slice(0,100)});err=''}
+    catch(e){if(live())err=why(e)}}
+  const lock=async f=>{let ran=0;if(!navigator.locks)return f();try{return await navigator.locks.request(AU,()=>{ran=1;return f()})}catch(e){if(ran)throw e;return f()}};
+  const sync=()=>busy||(busy=lock(once).catch(console.error).finally(()=>{busy=null;tell()}));
+  /* 받은 편지. 최근 것이 앞. unread는 먼저 온 것부터 */
+  const list=()=>{const b=box();return b.l.map(x=>({...x,...b.q?.[x.id],from:b.all?.find(f=>f.user_id===x.from_id)?.name||'가족'}))},unread=()=>list().filter(x=>!x.read_at).reverse();
+  function mark(i,heart){const x=list().find(x=>x.id===i);if(!x)return;const z=box();(z.q??={})[i]={read_at:x.read_at||new Date().toISOString(),heart:!!(heart||x.heart)};wr(DB,z);tell();busy?busy.then(sync):sync()}
+  async function login(m,p){let j;try{j=await api('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email:m.trim(),password:p})})}catch(e){return e.code==='invalid_credentials'?'이메일이나 비밀번호가 맞지 않아요.':why(e)}
+    if(!j?.user?.id||!keep(j))return '이 브라우저가 저장을 막고 있어 로그인할 수 없어요.';err='';if(busy)await busy;await sync();return au()?err:err||'로그인하지 못했어요.'}
+  function logout(){const a=au();if(a&&!a.lost)api('/auth/v1/logout?scope=local',{method:'POST'},a.t).catch(()=>{});rm(AU);rm(DB);err=''}
+  const when=t=>{const d=new Date(t),g=Math.round((new Date().setHours(0,0,0,0)-new Date(d).setHours(0,0,0,0))/864e5);return (g===0?'오늘':g===1?'어제':(d.getMonth()+1)+'월 '+d.getDate()+'일')+' '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')};
+  /* 설정 화면에 넣는 칸 */
+  function form(){const a=au();return a&&!a.lost?`<p>${E(box().me||a.email)} 계정으로 편지를 받고 있어요.${err?' '+E(err):''}</p><button type="button" class="${cls[1]}" data-btl="out">편지 그만 받기</button>`
+    :`<p>할 일 앱에서 쓰는 내 계정으로 로그인하면 엄마 아빠가 띄운 유리병이 여기로 와요. 이 앱에 적은 기록은 보내지 않아요.</p><label class="f">이메일<input id="btlM" type="email" autocomplete="username" autocapitalize="off"></label><label class="f">비밀번호<input id="btlP" type="password" autocomplete="current-password"></label><p id="btlE" role="alert">${E(a?.lost?'로그인이 풀렸어요. 다시 로그인해 주세요.':err)}</p><button type="button" class="${cls[0]}" data-btl="in" id="btlB">로그인하고 편지 받기</button>`}
+  async function enter(){const g=i=>document.getElementById(i),b=g('btlB');if(b.disabled)return;if(!g('btlM').value.trim()||!g('btlP').value)return (g('btlM').value.trim()?g('btlP'):g('btlM')).focus();b.disabled=true;b.textContent='확인하는 중';g('btlE').textContent='';
+    const m=await login(g('btlM').value,g('btlP').value);if(au()){const e=g('btlS');if(e)e.innerHTML=form();return cb(1)}if(g('btlE')){g('btlE').textContent=m;g('btlB').disabled=false;g('btlB').textContent='로그인하고 편지 받기'}}
+  /* o: {place 'sleep' 또는 'whale', cb 바뀌면 부를 것, cls [큰 단추, 작은 단추] 모양} */
+  function start(o){AU='bottle-auth:'+o.place;DB='bottle-box:'+o.place;tag=TAG[o.place];cb=o.cb;cls=o.cls;
+    document.addEventListener('click',e=>{const b=e.target.closest?.('[data-btl]');if(!b)return;if(b.dataset.btl==='in')enter();else{logout();tell()}});
+    document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&/^btl[MP]$/.test(e.target.id)){e.preventDefault();enter()}});
+    addEventListener('storage',e=>{if(e.key===DB||e.key===AU)tell()});addEventListener('online',()=>sync());
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});setInterval(()=>{if(!document.hidden&&au())sync()},30000);if(au())sync()}
+  return {start,list,unread,mark,sync,when,form:()=>`<div id="btlS">${form()}</div>`,on:()=>!!au()}})();
 const $=i=>document.getElementById(i),KEY='worry-whale-v1',ART=!!window.claude;
 const LOCAL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 // 시험할 때만 ?t=2027-01-03T19:40 처럼 시각을 바꾼다
@@ -231,7 +285,11 @@ const INSIDE=`<svg viewBox="0 0 390 396" aria-hidden="true"><g fill="none" strok
 /* ── 화면 ── */
 let tab=['sea','belly','rest'].includes(location.hash.slice(1))?location.hash.slice(1):'sea',word='',note='',find='',only=0;
 const TABS=[['sea','바다','<path d="M3 14c0-5 4-8 9-8 4 0 6 3 9 3 0 6-4 10-10 10-5 0-8-2-8-5Z"/><path d="M8 12h.01M12 6V3"/>'],['belly','고래 뱃속','<circle cx="9" cy="14" r="6"/><circle cx="17.500" cy="7.500" r="3.500"/><path d="M7 14h.01M11 14h.01"/>'],['rest','쉬기','<path d="M3 9h11a3 3 0 1 0-3-3M3 13h16a3 3 0 1 1-3 3M3 17h7"/>']];
-const hello=()=>{const h=held().length,n=S.name?S.name+', ':'';
+const jo=(w,a,b)=>w+((w.charCodeAt(w.length-1)-44032)%28>0?a:b);
+// 엄마 앱과 아빠 앱에서 띄운 편지. 새 편지가 있으면 유리병이 반짝이고, 안아 준 뒤에 그 편지가 나온다
+let nl=null;const mail=()=>ART?[]:BTL.unread(),btlH=()=>{const n=mail().length;return n||S.notes.length?`<button id="btl" data-a="letter" class="${n?'new':''}" data-n="${n}" aria-label="${n?`새 유리병 편지 ${n}통 열기`:'유리병 쪽지 열기'}">${BOTTLE}</button>`:''};
+const hello=()=>{const h=held().length,n=S.name?S.name+', ':'',m=mail();
+  if(m.length)return n+`${jo(m[0].from,'이','가')} 보낸 유리병이 떠내려왔어. 눌러 봐.`;
   return h?n+`걱정 ${h}개는 내 배 속에서 쿨쿨 자고 있어. 넌 하던 일을 해도 돼.`:n+'마음에 걸리는 게 있으면 나한테 줘. 내가 꿀꺽할게.'};
 const szl=n=>dot(n)+SIZE[n];
 // 걱정 방울이 서로 겹치지 않게 배 속에 자리를 잡는다
@@ -244,12 +302,12 @@ const V={
 sea(){const g=S.items.filter(x=>x.st!=='held').slice(-16),d=S.draft,todo=S.items.filter(x=>x.act&&(x.did?x.did===day(0):x.st==='held')),h=held().length;
   return `<div id="sea" data-a="skip"><svg class="wave" viewBox="0 0 800 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0 13Q25 0 50 13T100 13T150 13T200 13T250 13T300 13T350 13T400 13T450 13T500 13T550 13T600 13T650 13T700 13T750 13T800 13V26H0Z" fill="var(--sea1)"/></svg>
   <h1>걱정고래</h1><button id="gear" data-a="set" aria-label="설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.800"/><circle cx="8" cy="17" r="2.800"/></svg></button>
-  ${S.notes.length?`<button id="btl" data-a="letter" aria-label="유리병 쪽지 열기">${BOTTLE}</button>`:''}
+  <span id="bw">${btlH()}</span>
   <svg id="floor" viewBox="0 0 400 44" preserveAspectRatio="none" aria-hidden="true"><path d="M0 18C70 0 130 24 210 14S340 2 400 16v28H0Z" fill="var(--sand)"/><path d="M0 32c90-10 160 8 240 0s110-6 160 0v12H0Z" fill="var(--sand2)"/></svg>
   <div id="fam"><div class="par ma"><div>${MOM}</div></div><div class="par pa"><div>${DAD}</div></div><div id="bb">${ME()}</div><div class="par ma fin"><div>${tint(FIN,VIOLET)}</div></div><div class="par pa fin"><div>${FIN}</div></div>${[14,30,46,62].map((x,i)=>`<div class="ht" style="left:${x}%;animation-delay:${i*.42}s">${HEART}</div>`).join('')}</div>
   <div id="gems">${g.map(gem).join('')}</div><p id="say" aria-live="polite">${E(word||hello())}</p></div>
   <div class="in">
-  ${note?`<section id="four" aria-live="polite">${FOUR}<p>${E(note)}</p></section>`:''}
+  ${note?`<section id="four" aria-live="polite">${FOUR}${nl?`<div class="fr"><b>${E(jo(nl.from,'이','가'))} 보낸 편지</b><span>${BTL.when(nl.made_at)}</span></div>`:''}<p>${E(note)}</p>${nl?`<div class="fb"><button data-a="heart" ${nl.heart?'disabled':''}>${nl.heart?'하트를 보냈어':'하트 보내기'}</button></div>`:''}</section>`:''}
   <form id="feed" class="stk"><label for="wt"><h2>지금 무슨 걱정이 있어?</h2></label>
   <textarea id="wt" rows="2" maxlength="500" placeholder="예) 내일 발표하다가 말이 막히면 어떡하지">${E(d.t)}</textarea>
   <div class="chips" role="group" aria-label="걱정 종류">${KIND.map((k,i)=>`<button type="button" data-a="kind" data-v="${i}" aria-pressed="${+d.k===i}">${k}</button>`).join('')}</div>
@@ -270,7 +328,7 @@ rest(){return `<div class="in top"><h2>몸이 먼저 편해지면 마음도 따�
   <div id="air"><div id="ring"></div><p><span class="big" id="airt">준비되면 시작해</span><br><span id="airs">4초 들이쉬고 6초 내쉬기</span></p></div>
   <div class="two" id="airb"><button class="go" data-a="air" data-v="6">1분 숨 쉬기</button><button data-a="air" data-v="18">3분 숨 쉬기</button></div>
   <section class="card" id="sense">${sense()}</section>
-  <section class="card"><h3>유리병 쪽지</h3>${S.notes.length?`<p>엄마 아빠 고래가 와서 안아 주고, 너를 생각하며 쓴 쪽지 ${S.notes.length}개 가운데 하나를 보여 줄 거야.</p><button data-a="letter">안아 줘</button>`:'<p>유리병이 비었어. 가족이 설정에서 쪽지를 써 두면 힘들 때 하나씩 꺼내 볼 수 있어.</p><button data-a="set">쪽지 써 두기</button>'}</section>
+  <section class="card"><h3>유리병 쪽지</h3>${S.notes.length?`<p>엄마 아빠 고래가 와서 안아 주고, 너를 생각하며 쓴 쪽지 ${S.notes.length}개 가운데 하나를 보여 줄 거야.</p><button data-a="letter">안아 줘</button>`:'<p>유리병이 비었어. 가족이 설정에서 쪽지를 써 두면 힘들 때 하나씩 꺼내 볼 수 있어.</p><button data-a="set">쪽지 써 두기</button>'}${!ART&&BTL.on()?'<button data-a="mails">받은 유리병 편지 보기</button>':''}</section>
   <button data-a="help">사람에게 도움받고 싶어</button></div>`}};
 const state=x=>x.st==='held'?'배 속에서 자는 중':x.st==='ok'?'이제 괜찮아짐':['일어나지 않음','걱정만큼은 아니었음','일어남'][x.res];
 const list=l=>l.length?`<ul class="ls">${l.map(x=>`<li><button data-a="item" data-v="${E(x.id)}">${gem(x)}<div>${E(x.t)}<small>${rel(D(new Date(x.at)))}, ${KIND[x.k]}, ${SIZE[x.s]}, ${state(x)}</small></div></button></li>`).join('')}</ul>`:'<p class="soft">여기에 맞는 걱정이 없어.</p>';
@@ -316,9 +374,11 @@ const dlg=(h,kind)=>{dv=kind||null;$('dlgin').innerHTML=h;const d=$('dlg');if(!d
 const X='<button data-a="close">닫기</button>';
 const HELP=[['청소년상담','1388','친구, 학교, 가족, 마음 고민 무엇이든. 24시간. 휴대폰은 지역번호를 먼저 눌러. (예: 서울 02-1388)',0],['자살예방상담','109','죽고 싶거나 사라지고 싶은 마음이 들 때. 24시간',1],['학교폭력 신고','117','맞거나 괴롭힘, 따돌림, 협박을 당할 때',1],['경찰','112','지금 바로 위험할 때',1]];
 const help=big=>dlg(`<h2>${big?'이 걱정은 고래 혼자 맡으면 안 될 것 같아':'사람에게 도움받기'}</h2><p>${big?'많이 힘들었겠다. 적어 줘서 고마워. 네 잘못이 아니야. 지금 믿을 수 있는 어른에게 이 화면을 보여 주거나, 아래로 전화해 줘.':'며칠째 잠이 안 오거나 밥맛이 없거나 학교 가기가 힘들면, 혼자 참을 일이 아니야. 부모님이나 선생님께 먼저 말해 봐. 말하기 어려우면 여기에 해도 돼.'}</p><div>${HELP.map(([a,b,c,l])=>`<${l?`a href="tel:${b}"`:'div'} class="tel"><span><b>${a}</b><br><span class="soft">${c}</span></span><span class="big">${b}</span></${l?'a':'div'}>`).join('')}</div>${X}`);
+const mailL=()=>{const l=BTL.list();return l.length?`<ul class="ls">${l.map(x=>`<li style="padding:12px 0"><p style="white-space:pre-wrap">${x.read_at?E(x.body):'아직 열지 않은 유리병이야. 바다에서 눌러 봐.'}</p><small>${E(jo(x.from,'이','가'))} 보냄, ${BTL.when(x.made_at)}${x.heart?', 하트 보냄':''}</small></li>`).join('')}</ul>`:'<p>아직 받은 편지가 없어. 엄마 아빠가 유리병을 띄우면 바다로 떠내려올 거야.</p>'};
 const setv=()=>dlg(`<h2>설정</h2>
  <div class="stk" role="group" aria-label="내 고래 고르기"><span>내 고래 고르기</span><div class="two"><button class="pick" data-a="me" data-v="son" aria-pressed="${S.me!=='girl'}">${PLAIN}아들 고래</button><button class="pick" data-a="me" data-v="girl" aria-pressed="${S.me==='girl'}">${GIRL}딸 고래</button></div></div>
  <div class="stk"><label for="nm">고래가 부를 이름</label><input id="nm" maxlength="12" value="${E(S.name)}" placeholder="안 적어도 돼"></div>
+ ${ART?'':`<section class="card"><h3>엄마 아빠 유리병 편지</h3>${BTL.form()}</section>`}
  <section class="card"><h3>유리병 쪽지 ${S.notes.length}개</h3><p class="soft">부모님이 응원하는 말을 써 두는 곳이에요. 처음부터 들어 있는 쪽지도 우리 집 말투로 고칠 수 있어요.</p><textarea id="nt" rows="3" maxlength="600" aria-label="쪽지 내용" placeholder="예) 네가 애쓴 걸 알아. 오늘 저녁에 맛있는 거 먹자.">${E(S.nd)}</textarea><button data-a="addnote">${S.ne?'고친 쪽지 넣기':'새 쪽지 넣기'}</button>
  ${S.notes.length?`<details id="nl"><summary>들어 있는 쪽지 보기</summary><ul class="ls">${S.notes.map(n=>`<li style="padding:12px 0"><p style="margin-bottom:8px">${E(say1(n))}</p><div class="row"><button data-a="ednote" data-v="${E(n.id)}">고치기</button><button data-a="delnote" data-v="${E(n.id)}">빼기</button></div></li>`).join('')}</ul></details>`:''}</section>
  <details><summary>부모님께: 이렇게 도와주세요</summary>
@@ -335,8 +395,9 @@ const item=x=>dlg(`<p class="soft">맡긴 날 ${rel(D(new Date(x.at)))}, ${KIND[
  ${x.st==='held'?`<section class="card"><h3>이 걱정, 어떻게 됐어?</h3><p class="soft">아직 모르면 그냥 재워 둬도 돼.</p><div class="stk"><button data-a="ok" data-v="${E(x.id)}">이제 괜찮아졌어</button>${['걱정한 일은 안 일어났어','조금 있었지만 걱정만큼은 아니었어','정말 일어났어'].map((t,i)=>`<button data-a="res${i}" data-v="${E(x.id)}">${t}</button>`).join('')}</div></section>`:`<button data-a="again" data-v="${E(x.id)}">다시 배 속에 넣기</button>`}
  <button class="go" data-a="edit" data-v="${E(x.id)}">다 봤어</button><div class="two"><button data-a="show" data-v="${E(x.id)}">부모님께 보여 줄래</button><button data-a="del" data-v="${E(x.id)}">지우기</button></div>`);
 // 모든 쪽지를 한 번씩 본 뒤에 다시 돈다
-const letter=()=>{let l=S.notes.filter(n=>!S.seen.includes(n.id));if(!l.length){const last=S.seen.at(-1);S.seen=[];l=S.notes.filter(n=>n.id!==last);if(!l.length)l=S.notes}if(!l.length)return;
-  const n=l[Math.floor(Math.random()*l.length)];S.seen.push(n.id);save();note=say1(n);render(true);const r=$('four').getBoundingClientRect(),o=r.bottom-$('main').getBoundingClientRect().bottom+12;if(o>0)$('main').scrollTo({top:o,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+const paper=t=>{note=t;render(true);const r=$('four').getBoundingClientRect(),o=r.bottom-$('main').getBoundingClientRect().bottom+12;if(o>0)$('main').scrollTo({top:o,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+const letter=()=>{nl=mail()[0]||null;if(nl){BTL.mark(nl.id);return paper(nl.body)}let l=S.notes.filter(n=>!S.seen.includes(n.id));if(!l.length){const last=S.seen.at(-1);S.seen=[];l=S.notes.filter(n=>n.id!==last);if(!l.length)l=S.notes}if(!l.length)return;
+  const n=l[Math.floor(Math.random()*l.length)];S.seen.push(n.id);save();paper(say1(n))};
 const copy=async(t,m)=>{try{await navigator.clipboard.writeText(t);toast(m)}catch{toast('복사하지 못했어. 화면을 직접 보여 줘.')}};
 const HARD=/죽고\s*싶|죽었으면|죽어\s*버|죽을래|죽을까|자살|자해|손목을?\s*(긋|그었)|살기\s*싫|살고\s*싶지|사라지고\s*싶|없어지고\s*싶|(내가|나만)\s*(없어지|없어졌|사라지|사라졌|없으)|때리|때려|때렸|때릴|얻어\s*맞|맞고\s*(있|왔|다녀)|협박|괴롭|왕따|따돌|은따|성폭|성추행|몸\s*사진/;
 
@@ -367,7 +428,8 @@ tab:v=>go(v),kind:v=>{S.draft.k=+v;save();for(const b of document.querySelectorA
 only(v){only=only===+v?0:+v;render()},
 calm(){go('rest');breathe(6)},air:v=>breathe(+v),airx(){airBtns();$('ring').style.transform='';$('airt').textContent='준비되면 시작해';$('airs').textContent='4초 들이쉬고 6초 내쉬기'},
 set:setv,help(){help()},close(){$('dlg').close()},undo(){const f=back0;$('toast').hidden=true;back0=null;word='';f?.()},
-letter(){if(hugEnd)return hugEnd();$('toast').hidden=true;if(tab!=='sea')go('sea');else if(note){note='';render(true)}hug(letter)},skip(){hugEnd?.()},
+letter(){if(hugEnd)return hugEnd();$('toast').hidden=true;if(tab!=='sea')go('sea');else if(note){note='';render(true)}hug(letter)},heart(){if(!nl)return;BTL.mark(nl.id,true);nl={...nl,heart:true};const b=document.querySelector('[data-a=heart]');b.disabled=true;b.textContent='하트를 보냈어';toast(`${nl.from}에게 하트가 날아갔어.`)},
+mails(){dlg(`<h2>받은 유리병 편지</h2>${mailL()}${X}`)},skip(){hugEnd?.()},
 did(v){const x=get(v);x.did=x.did?'':day(0);save();if(x.did)word='해냈네. 걱정 대신 행동을 했어.';render()},
 bead(){if(++sc>=SEN[si][0]){si++;sc=0}$('sense').innerHTML=sense()},sense0(){si=sc=0;$('sense').innerHTML=sense()},
 item:v=>item(get(v)),edit(v){keep(v);save();$('dlg').close();render()},
@@ -400,6 +462,7 @@ addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(V[h]&&h!==t
 let seen='';const fresh=()=>{const k=day(0);if(seen&&k!==seen&&!$('dlg').open&&!airT.length&&!hugEnd&&!/TEXTAREA|INPUT/.test(document.activeElement?.tagName)){word='';render()}seen=k};
 setInterval(fresh,20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)fresh()});
 addEventListener('storage',e=>{if(e.key===KEY){try{S=fix(JSON.parse(e.newValue));if(!hugEnd&&!$('dlg').open&&!/TEXTAREA|INPUT/.test(document.activeElement?.tagName))render()}catch{}}});
+if(!ART)BTL.start({place:'whale',cls:['go',''],cb:()=>{const w=$('bw');if(w&&!hugEnd){w.innerHTML=btlH();if(!word)$('say').textContent=hello()}}});
 const boot=d=>{if(d&&V[d.tab])tab=d.tab;render(true);fresh()};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({tab}));hot?.ready?hot.ready(boot):boot(hot?.data);
 if(!ART&&'serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
