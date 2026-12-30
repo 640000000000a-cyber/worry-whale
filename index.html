@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>걱정고래</title>
+<meta name="claude:search" content="걱정고래: 걱정을 적으면 아기 고래가 삼켜 배 속에 넣어 두는 한국어 앱. 고래 뱃속을 구경하면 크기별로 색이 다른 걱정들이 잠들어 있고, 어떻게 됐는지 남길 수 있다. 아들 고래와 분홍색 딸 고래 가운데 주인공을 고른다. 유리병을 누르면 엄마 아빠 고래가 와서 안아 주고, 고래 네 식구 그림과 응원 쪽지가 나온다. 숨 고르기와 오감 찾기가 있다. worry jar, worry journal, worry monster.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="걱정고래">
+<meta name="theme-color" content="#7fd3e3">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f2fbfa,#0b2740);--ink:light-dark(#0e2b45,#e6f5f6);--soft:light-dark(#47647a,#a5c3cf);
+--card:light-dark(#fff,#123753);--line:light-dark(#c3e0e4,#28526e);--tint:light-dark(#d8f1f3,#184562);
+--sky:light-dark(#c9f0f3,#173a63);--sea1:light-dark(#5cc8dc,#1c6b92);--sea2:light-dark(#127aa8,#0a3f63);
+--sand:light-dark(#f5dfb1,#a18a69);--sand2:light-dark(#e6c78c,#84704f);--coral:#ff8769;--on:#3a1108}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,button,.big,nav{font-family:Jua,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-weight:400}
+h1,h2,h3,p{margin:0}h2{font-size:25px;line-height:1.25}h3{font-size:19px;line-height:1.3}
+main{flex:1;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
+.in{max-width:600px;margin:auto;padding:22px max(18px,env(safe-area-inset-right,0px)) 32px max(18px,env(safe-area-inset-left,0px));display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.top{padding-top:calc(22px + env(safe-area-inset-top,0px))}
+.soft{color:var(--soft);font-size:15px}
+button{font-size:18px;min-height:48px;border:0;border-radius:16px;padding:10px 18px;color:var(--ink);background:var(--tint);cursor:pointer;touch-action:manipulation}
+button:active{transform:scale(.97)}
+button.go{background:var(--coral);color:var(--on)}
+button.link{background:none;color:var(--soft);font-size:16px;text-decoration:underline;text-underline-offset:4px;min-height:44px;padding:6px 8px}
+button:disabled{opacity:.5}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+textarea,input:not([type=range]){width:100%;font:16px/1.5 "Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 14px;min-height:48px;resize:none}
+textarea:focus,input:focus{outline:0;border-color:var(--coral)}
+::placeholder{color:var(--soft);opacity:.85}
+input[type=range]{width:100%;height:44px;margin:0;background:none;appearance:none;-webkit-appearance:none}
+::-webkit-slider-runnable-track{height:12px;border-radius:6px;background:var(--line)}::-moz-range-track{height:12px;border-radius:6px;background:var(--line)}
+::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;margin-top:-10px;border-radius:50%;background:var(--c,var(--coral));border:4px solid var(--card)}::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--c,var(--coral));border:4px solid var(--card)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>.go,.row>.f{flex:1}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stk{display:grid;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{font-size:16px;min-height:44px;padding:6px 14px;border-radius:22px}
+[aria-pressed=true]{background:var(--ink)!important;color:var(--bg)!important}
+.card{background:var(--card);border-radius:22px;padding:18px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.sp{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+/* 바다 */
+#sea{--sf:calc(68px + env(safe-area-inset-top,0px));position:relative;height:calc(clamp(290px,39vh,430px) + env(safe-area-inset-top,0px));background:linear-gradient(var(--sky) 0 var(--sf),var(--sea1) var(--sf),var(--sea2));overflow:hidden}
+#sea .wave{position:absolute;left:0;width:200%;height:26px;top:calc(var(--sf) - 13px)}
+#sea h1{position:absolute;left:max(18px,calc(50% - 282px));top:calc(12px + env(safe-area-inset-top,0px));font-size:25px;line-height:44px;color:light-dark(#0e3d5c,#e6f5f6)}
+#gear{position:absolute;right:max(12px,calc(50% - 288px));top:calc(12px + env(safe-area-inset-top,0px));width:44px;min-height:44px;padding:9px;background:none;color:light-dark(#0e3d5c,#e6f5f6)}
+#say{z-index:5;position:absolute;left:50%;top:calc(var(--sf) + 14px);transform:translateX(-50%);width:min(88%,430px);text-align:center;color:#fff;font:19px/1.4 Jua,"Malgun Gothic",sans-serif;text-shadow:0 1px 3px #06395a99}
+/* 아이 고래와 엄마 아빠. 엄마 아빠의 몸은 아이 뒤에, 지느러미는 아이 앞에 둔다 */
+#fam{position:absolute;left:50%;bottom:9%;width:min(92%,420px,46vh);aspect-ratio:360/224;transform:translateX(-50%)}
+#fam>*{position:absolute}#fam svg{display:block;width:100%;overflow:visible}
+#bb{left:28%;width:44%;bottom:0;z-index:2;transform:scale(1.3);transform-origin:50% 100%;transition:transform .6s ease-in-out}
+#whale{animation:bob 5s ease-in-out infinite}
+.par{width:58%;top:12%;visibility:hidden}.par.fin{z-index:3}
+.pa{left:44%;transform:translateX(var(--off,120vw))}.ma{left:-2%;transform:translateX(calc(-1*var(--off,120vw)))}
+.ma>div{transform:scaleX(-1)}
+.fl{transform-origin:216px 166px;transition:transform .55s ease-in-out}
+.in .par{visibility:visible;transform:none;transition:transform 1.4s cubic-bezier(.2,.7,.3,1)}
+.turn .par>div{transition:transform .35s}.turn .pa>div{transform:scaleX(-1)}.turn .ma>div{transform:none}
+.gone .par{transition:transform 1.2s ease-in}.gone .pa{transform:translateX(var(--off))}.gone .ma{transform:translateX(calc(-1*var(--off)))}
+.hug #bb{transform:scale(.88)}.hug .fl{transform:rotate(66deg) scale(1.55)}
+.hug{animation:rock 1.3s ease-in-out infinite}.hug .lid{opacity:1}.hug .eye{opacity:0}.hug #whale{animation:none}
+@keyframes rock{25%{rotate:-2.5deg}75%{rotate:2.5deg}}
+.ht{z-index:4;width:22px;opacity:0;top:34%}.hug .ht{animation:up 1.9s ease-out infinite}
+@keyframes up{0%{opacity:0;transform:translateY(20px) scale(.5)}25%{opacity:1}100%{opacity:0;transform:translateY(-80px) scale(1.1)}}
+#floor{position:absolute;inset:auto 0 0;width:100%;height:44px}
+#gems{position:absolute;bottom:5px;left:50%;transform:translateX(-50%);width:min(94%,560px);display:flex;gap:5px;justify-content:center;align-items:end}
+#gems svg{width:19px;height:19px;flex:none}
+#btl{position:absolute;right:max(76px,calc(50% - 220px));top:calc(var(--sf) - 42px);width:58px;height:56px;padding:0;background:none;animation:bob 3.6s ease-in-out infinite}
+.jaw{transform-origin:116px 126px;transition:transform .25s}.eat .jaw{transform:rotate(-20deg)}
+.mou{opacity:0}.eat .mou{opacity:1}.lid{opacity:0}.calm .lid{opacity:1}.calm .eye{opacity:0}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.pap{position:fixed;z-index:9;background:#fff;color:#0e2b45;border-radius:12px;padding:10px 12px;width:190px;max-height:76px;overflow:hidden;font-size:14px;box-shadow:0 5px 0 #0002;pointer-events:none}
+/* 뱃속 */
+#bel{position:relative;width:min(100%,460px);margin:auto;aspect-ratio:390/396}#bel>svg{display:block;width:100%}
+.wb{position:absolute;padding:0;min-height:0;background:none;border-radius:50%;transition:opacity .2s}.wb svg{display:block;width:100%;animation:bob 5s ease-in-out infinite}
+.dim{opacity:.18}
+/* 고래 네 식구 */
+#four{border-radius:22px;overflow:hidden;background:#fff6dd}#four svg{display:block;width:100%}.flo{animation:bob 4.4s ease-in-out infinite}
+#four p{color:#3b2c14;padding:16px 20px 18px;font-size:18px;line-height:1.6;text-align:center;white-space:pre-wrap}
+#bel .in2{position:absolute;left:32%;width:41%;bottom:10%;display:flex;gap:3px;justify-content:center}.in2 svg{width:19px;height:19px;flex:none}
+#bel p{position:absolute;left:22%;width:61%;top:44%;text-align:center;color:#ffe3ec;font:20px/1.4 Jua,"Malgun Gothic",sans-serif}
+.dot{display:inline-block;width:16px;height:16px;border-radius:50%;background:var(--c);vertical-align:-2px;margin-right:7px;border:1px solid #0003}
+.pick{padding:12px 8px;border:3px solid transparent;display:grid;justify-items:center;gap:6px}.pick svg{width:min(100%,112px)}
+.pick[aria-pressed=true]{background:var(--card)!important;color:var(--ink)!important;border-color:var(--coral)}
+/* 목록 */
+ul{list-style:none;margin:0;padding:0}
+.ls li{border-top:1px solid var(--line)}.ls li:first-child{border:0}
+.ls li>button{width:100%;background:none;text-align:left;font:16px/1.45 "Gowun Dodum","Malgun Gothic",sans-serif;padding:12px 0;border-radius:8px;display:flex;gap:12px;align-items:center}
+.ls small{display:block;font-size:14px;color:var(--soft)}.ls svg{width:26px;height:26px;flex:none}
+.ls .on span{text-decoration:line-through;color:var(--soft)}
+.q{font-size:20px;line-height:1.45;white-space:pre-wrap}
+.bar{height:26px;border-radius:13px;background:var(--tint);overflow:hidden}.bar i{display:block;height:100%;border-radius:13px;background:var(--c);min-width:6px}
+.big{font-size:32px;line-height:1.2}
+.dots{display:flex;flex-wrap:wrap;gap:7px}.dots svg{width:26px;height:26px}
+/* 쉬기 */
+#air{position:relative;height:300px;border-radius:26px;background:linear-gradient(var(--sea1),var(--sea2));display:grid;place-items:center;overflow:hidden;color:#fff;text-align:center}
+#ring{position:absolute;width:230px;height:230px;border-radius:50%;background:#ffffff33;border:3px solid #ffffffa6;transform:scale(.45);transition:transform 1s ease-in-out}
+#air p{position:relative;text-shadow:0 1px 4px #06395aaa}
+.beads{display:flex;gap:10px;flex-wrap:wrap}.beads button{width:48px;padding:0;border-radius:50%;border:3px solid var(--sea1);background:none}.beads .y{background:var(--sea1)}
+/* 아래 탭 */
+nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);padding:4px max(6px,calc(50% - 300px)) calc(4px + env(safe-area-inset-bottom,0px))}
+nav button{position:relative;background:none;font-size:14px;min-height:56px;padding:4px 0;color:var(--soft);display:grid;justify-items:center;gap:1px;line-height:1.2}
+nav svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav [aria-current=page]{color:var(--ink)}nav [aria-current=page] svg{fill:var(--sea1)}
+nav b{position:absolute;top:4px;left:calc(50% + 9px);min-width:20px;height:20px;border-radius:10px;background:var(--coral);color:var(--on);font:14px/20px Jua,sans-serif;padding:0 5px}
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:600px;max-height:88%;border-radius:26px 26px 0 0;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#04243ba6}
+dialog .in{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+@media(min-width:640px){dialog{margin:auto;border-radius:26px}}
+.tel{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none}
+.tel .big{flex:none;font-size:27px;color:light-dark(#b03417,#ff9d84);white-space:nowrap}
+#toast{position:fixed;left:50%;bottom:calc(82px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:16px;padding:6px 8px 6px 16px;display:flex;align-items:center;gap:6px;width:max-content;max-width:calc(100% - 32px);z-index:20}
+#toast[hidden]{display:none}#toast button{background:none;color:inherit;text-decoration:underline;min-height:44px;font-size:16px;white-space:nowrap}
+summary{cursor:pointer;font:18px/44px Jua,"Malgun Gothic",sans-serif}
+details p{margin-bottom:10px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="main"></main>
+<nav id="nav" aria-label="화면"></nav>
+<dialog id="dlg"><div class="in" id="dlgin"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+{
+const $=i=>document.getElementById(i),KEY='worry-whale-v1',ART=!!window.claude;
+const LOCAL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+// 시험할 때만 ?t=2027-01-03T19:40 처럼 시각을 바꾼다
+const T=LOCAL&&new URLSearchParams(location.search).get('t'),OFF=T?new Date(T)-Date.now():0;
+const now=()=>new Date(Date.now()+OFF);
+const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const D=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const day=n=>{const d=now();return D(new Date(d.getFullYear(),d.getMonth(),d.getDate()+n))};
+const md=s=>{const[,m,d]=s.split('-');return `${+m}월 ${+d}일`};
+const rel=s=>s===day(0)?'오늘':s===day(-1)?'어제':md(s);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const KIND=['시험·공부','친구','발표·실수','건강','가족','앞으로의 일','그 밖'];
+const COL=['','#7fd8f0','#a8dc7c','#ffd54a','#ff9a45','#ef5068'];
+const SIZE=['','아주 작은 걱정','작은 걱정','보통 걱정','큰 걱정','아주 큰 걱정'];
+
+/* ── 처음부터 들어 있는 유리병 쪽지. 설정에서 고치거나 뺄 수 있다 ── */
+const LETTERS=['네가 걱정이 많은 건 약해서가 아니야. 그만큼 잘하고 싶고, 소중한 게 많아서야.',
+'결과가 어떻게 나오든 너는 변함없이 내 사랑하는 아들이야.',
+'지금까지 힘들었던 날들, 너는 하나도 빠짐없이 다 지나왔어. 이번에도 그럴 거야.',
+'실수해도 괜찮아. 실수는 네가 해 보고 있다는 증거야.',
+'다 잘하지 않아도 돼. 오늘은 하나만 하자. 그거면 충분해.',
+'걱정은 네 머리가 너를 지키려고 울리는 알람이야. 그런데 가끔은 불이 안 났는데도 울려.',
+'무서운데도 해 보는 게 용기야. 하나도 안 무서우면 용기를 낼 필요도 없거든.',
+'혼자 해결하지 않아도 돼. 언제든 와서 말해. 늦은 밤이어도 괜찮아.',
+'울고 싶으면 울어도 돼. 다 울고 나면 같이 맛있는 거 먹자.',
+'오늘도 애썼어. 네가 내 아들이라서 나는 참 좋다.'];
+
+/* ── 저장: 이 기기 안에만 남는다 ── */
+const isD=s=>/^\d{4}-\d\d-\d\d$/.test(s);
+const fix=o=>{o=o&&typeof o==='object'?o:{};
+  // 1판의 'wait'(결과 기다리는 중)는 이제 그냥 배 속에 있는 걱정이다
+  const items=(Array.isArray(o.items)?o.items:[]).filter(x=>x&&typeof x.t==='string').map(x=>({...x,id:String(x.id||uid()),k:KIND[x.k]?+x.k:6,s:Math.min(5,Math.max(1,Math.round(+x.s)||3)),at:+x.at||Date.now(),st:['ok','done'].includes(x.st)?x.st:'held',res:[0,1,2].includes(x.res)?x.res:0,act:String(x.act||''),note:String(x.note||''),did:isD(x.did)?x.did:''}));
+  const notes=(Array.isArray(o.notes)?o.notes:[]).filter(n=>n&&n.t).map(n=>({id:String(n.id||uid()),t:String(n.t)}));
+  if(!o.seed)LETTERS.forEach((t,i)=>{if(!notes.some(n=>n.t===t))notes.push({id:'L'+i,t})});
+  return{v:2,seed:1,me:o.me==='girl'?'girl':'son',name:String(o.name||''),items,notes,seen:Array.isArray(o.seen)?o.seen.map(String):[],draft:{t:'',k:6,s:3,...(o.draft||{})},nd:String(o.nd||''),ne:String(o.ne||'')}};
+let S;try{S=fix(JSON.parse(localStorage.getItem(KEY)))}catch{S=fix()}
+let warned=false;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{if(!warned){warned=true;toast('이 브라우저에는 저장할 수 없어. 창을 닫으면 사라져.')}}};
+const get=id=>S.items.find(x=>x.id===id);
+const held=()=>S.items.filter(x=>x.st==='held');
+
+/* ── 그림. 걱정은 크기마다 색이 다르고, 지나간 뒤에도 그 색의 진주나 조개로 남는다 ── */
+const PEARL=c=>'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="'+c+'"/><path d="M3.500 17a10 10 0 0 0 17.500-9.500A11 11 0 0 1 3.500 17Z" fill="#1a2a5c" opacity=".22"/><ellipse cx="8.500" cy="8" rx="3.200" ry="2.300" fill="#fff"/></svg>';
+const SHELL=c=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22C5 19 1 12 3 7c1-3 4-3 5-2 1-3 7-3 8 0 1-1 4-1 5 2 2 5-2 12-9 15Z" fill="'+c+'"/><path d="M12 21V5M11 20 6 7M13 20l5-13" stroke="#3a1108" stroke-width="1.500" opacity=".55" fill="none"/></svg>';
+const FACE=c=>'<svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="28" fill="'+c+'"/><path d="M5 42a28 28 0 0 0 51-23A30 30 0 0 1 5 42Z" fill="#1a2a5c" opacity=".18"/><ellipse cx="20" cy="15" rx="8" ry="5" fill="#fff" opacity=".8" transform="rotate(-24 20 15)"/><path d="M15 31q5 5 10 0M35 31q5 5 10 0" fill="none" stroke="#2b1030" stroke-width="3" stroke-linecap="round"/><ellipse cx="30" cy="41" rx="3.200" ry="3.800" fill="#2b1030"/></svg>';
+const TODO='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.500" fill="none" stroke="#3aa9c4" stroke-width="2.500"/></svg>';
+const LEAF='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#8edbe6"/><path d="m7 12.500 3.500 3.500L17 9" fill="none" stroke="#0e3d5c" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const HEART='<svg viewBox="0 0 24 24"><path d="M12 21C4 15 2 11 2 8a5 5 0 0 1 10-1.500A5 5 0 0 1 22 8c0 3-2 7-10 13Z" fill="#ff8fa3"/></svg>';
+const gem=x=>(x.st==='held'?FACE:x.st==='done'&&x.res===2?SHELL:PEARL)(COL[x.s]);
+const dot=n=>`<i class="dot" style="--c:${COL[n]}"></i>`;
+const BABY=`<svg id="whale" viewBox="0 0 290 200" role="img" aria-label="아들 고래">
+<g fill="none" stroke="#e8fbff" stroke-width="6" stroke-linecap="round" opacity=".9"><path d="M118 18c-1-11-8-16-16-15M124 18c1-11 8-16 16-15"/></g>
+<path d="M230 84c-2-24 0-38-14-52 20-1 32 8 35 22 6-12 17-18 32-15-7 18-13 36-31 50Z" fill="#3f74ba"/>
+<path d="M20 112C18 58 64 24 120 26c50 2 78 34 100 46 10 5 18 3 24-3l10 13c-2 44-42 94-120 100C66 188 22 164 20 112Z" fill="#5b93d6"/>
+<path d="M52 62c22-20 52-28 80-22 30 6 48 22 68 36-26-6-44-14-72-18-28-3-52-2-76 4Z" fill="#8fbdee"/>
+<path class="mou" d="M22 114c26 18 62 20 94 12 20-4 30 4 38 24-50 16-120 6-132-36Z" fill="#8c2f3a"/><path class="mou" d="M48 146c18-10 48-8 64 4-6 12-22 16-38 14-12-2-22-8-26-18Z" fill="#ff8769"/>
+<g class="jaw"><path d="M20 112c26 18 62 22 96 14 28-6 50 12 60 42-12 8-26 13-42 14C66 188 22 164 20 112Z" fill="#f1fafa"/><path d="M42 146c24 14 56 16 92 8M64 166c22 8 48 8 82 2" fill="none" stroke="#bfdbe2" stroke-width="4" stroke-linecap="round"/></g>
+<path d="M164 138c18-4 34 4 38 26 2 12-6 20-16 18-18-3-30-22-22-44Z" fill="#3f74ba"/>
+<g class="eye"><circle cx="88" cy="94" r="13.500" fill="#0c2036"/><circle cx="83" cy="88.500" r="5" fill="#fff"/><circle cx="92" cy="99" r="2.500" fill="#fff"/></g>
+<path class="lid" d="M74 93q14 13 28 0" fill="none" stroke="#0c2036" stroke-width="5" stroke-linecap="round"/>
+<ellipse cx="116" cy="112" rx="12" ry="7.500" fill="#ff9d9d" opacity=".9"/><ellipse cx="52" cy="108" rx="9" ry="6.500" fill="#ff9d9d" opacity=".9"/></svg>`;
+const DAD=`<svg viewBox="0 0 360 224" aria-hidden="true">
+<path d="M300 98c-2-30 2-46-18-64 24-4 40 10 44 28 6-16 18-24 36-22-8 22-14 48-36 66Z" fill="#1d3f75"/>
+<path d="M28 128C26 66 84 32 156 36c66 4 98 38 128 50 14 6 22 2 30-6l14 14c-6 48-44 96-124 106C112 212 30 188 28 128Z" fill="#2a5596"/>
+<path d="M60 74c30-28 72-34 104-28 46 8 70 34 104 50-40-6-66-20-104-26-40-6-72-6-104 4Z" fill="#4b7dc0"/>
+<path d="M28 128c30 20 72 26 106 22 32-3 56 12 72 50-94 12-176-12-178-72Z" fill="#eaf6f4"/><path d="M48 156c30 20 70 22 118 14M70 178c30 14 66 16 112 6" fill="none" stroke="#b5d3da" stroke-width="4" stroke-linecap="round"/>
+<g class="eye"><circle cx="110" cy="114" r="10" fill="#0c2036"/><circle cx="106.500" cy="110" r="3.600" fill="#fff"/></g><path class="lid" d="M99 112q11 11 22 0" fill="none" stroke="#0c2036" stroke-width="4.500" stroke-linecap="round"/>
+<ellipse cx="136" cy="132" rx="12" ry="7" fill="#ff9d84" opacity=".75"/></svg>`;
+const FIN='<svg viewBox="0 0 360 224" aria-hidden="true"><path class="fl" d="M202 160c14-12 34-4 39 14 7 30-1 60-17 68-18-8-34-52-22-82Z" fill="#1d3f75"/></svg>';
+const BOTTLE='<svg viewBox="0 0 58 56" aria-hidden="true"><g transform="rotate(-24 29 28)"><path d="M10 18h28c4 0 5 4 9 4h5v11h-5c-4 0-5 4-9 4H10q-6 0-6-6v-7q0-6 6-6Z" fill="#e9fff9" stroke="#2d8c94" stroke-width="2.500"/><rect x="12" y="22" width="22" height="11" rx="3" fill="#ffe2a0" stroke="#c9963b" stroke-width="1.500"/><rect x="51" y="23" width="6" height="9" rx="2" fill="#b9793f"/></g></svg>';
+/* 고래 네 식구: 엄마와 딸은 왼쪽에서, 아빠와 아들은 오른쪽에서 서로 마주 본다 */
+const tint=(t,m)=>Object.entries(m).reduce((a,[x,y])=>a.replaceAll(x,y),t);
+const BOW='<g fill="#ff6f91" stroke="#c73f66" stroke-width="3" stroke-linejoin="round"><path d="M0 0c-10-16-28-18-30-6s14 20 30 6ZM0 0c10-16 28-18 30-6s-14 20-30 6Z"/><circle r="6"/></g>';
+const LASH='<path d="M100 107l-9-6M104 103l-5-9M110 101v-9" stroke="#0c2036" stroke-width="3.500" stroke-linecap="round"/>';
+const VIOLET={'#2a5596':'#7d6cc6','#4b7dc0':'#a99be4','#1d3f75':'#5b4b9f'},PINK={'#5b93d6':'#ef8fb0','#8fbdee':'#ffc2d6','#3f74ba':'#d0648c','#24508c':'#8f3557'};
+const YBOW=tint(BOW,{'#ff6f91':'#ffd54a','#c73f66':'#c9963b'}),PLAIN=BABY.replace('id="whale"','').replace(/role="img" aria-label="[^"]*"/,'');
+const MOM=tint(DAD,VIOLET).replace('</svg>',LASH+'<g transform="translate(168 38) rotate(8)">'+BOW+'</g></svg>');
+const GIRL=tint(PLAIN,PINK).replace('</svg>','<g transform="translate(142 34) rotate(12)">'+YBOW+'</g></svg>');
+// 설정에서 고른 주인공
+const ME=()=>S.me==='girl'?GIRL.replace('<svg ','<svg id="whale" role="img" aria-label="딸 고래" '):BABY;
+const FOUR=(()=>{const
+  put=(t,x,y,w,h,flip,d)=>`<g transform="translate(${flip?x+w:x} ${y})${flip?' scale(-1 1)':''}"><g class="flo" style="animation-delay:-${d}s">${t.replace('<svg ',`<svg width="${w}" height="${h}" overflow="visible" `)}</g></g>`;
+  return `<svg viewBox="0 0 360 226" role="img" aria-label="아빠, 엄마, 아들, 딸 고래 네 식구"><defs><linearGradient id="fw" x2="0" y2="1"><stop stop-color="#5cc8dc"/><stop offset="1" stop-color="#127aa8"/></linearGradient></defs>
+  <rect width="360" height="226" fill="url(#fw)"/><g fill="#fff" opacity=".3"><circle cx="26" cy="30" r="5"/><circle cx="38" cy="16" r="3"/><circle cx="334" cy="24" r="6"/><circle cx="322" cy="42" r="3"/></g>
+  <path d="M0 202c60-14 120 6 190-3s120-9 170 1v26H0Z" fill="#f5dfb1"/><path d="M0 215c90-9 150 6 220 0s100-4 140 0v11H0Z" fill="#e6c78c"/>
+  ${put(MOM,10,34,164,102,1,1)}${put(DAD,176,20,174,108,0,0)}${put(PLAIN,184,120,116,80,0,2)}${put(GIRL,64,123,112,77,1,3)}
+  <path d="M179 44c-14-10-18-17-18-23a9 9 0 0 1 18-3 9 9 0 0 1 18 3c0 6-4 13-18 23Z" fill="#ff6f91"/></svg>`})();
+const INSIDE=`<svg viewBox="0 0 390 396" aria-hidden="true"><g fill="none" stroke="#5cc8dc" stroke-width="7" stroke-linecap="round"><path d="M196 36c-2-15-12-22-22-21M204 36c2-15 12-22 22-21"/></g>
+<path d="M322 104c2-32-8-48-22-62 26-3 42 8 46 26 8-15 22-22 40-18-8 24-18 48-42 70Z" fill="#3f74ba"/>
+<path d="M10 214C6 94 96 42 204 46c104 4 174 72 176 170 2 104-72 172-188 174C80 392 14 320 10 214Z" fill="#5b93d6"/>
+<path d="M62 116C104 70 170 56 226 62c40 5 72 20 96 46-40-16-74-24-120-26-52-2-98 10-140 34Z" fill="#8fbdee"/>
+<ellipse cx="208" cy="230" rx="152" ry="140" fill="#4c2348"/><path d="M58 208c6-78 74-118 150-118s144 40 150 118c-20-62-78-96-150-96S78 146 58 208Z" fill="#371834"/>
+<g fill="none" stroke="#6d3866" stroke-width="9" stroke-linecap="round"><path d="M112 142c-20 50-20 116 2 168M304 142c20 50 20 116-2 168M160 116c-14 30-20 64-20 100M256 116c14 30 20 64 20 100"/></g>
+<path d="M76 298q22-12 44 0t44 0t44 0t44 0t44 0t42 0C318 340 268 370 208 370S100 342 76 298Z" fill="#7c4a86"/>
+<circle cx="62" cy="136" r="11" fill="#0c2036"/><circle cx="58" cy="131.500" r="4" fill="#fff"/><ellipse cx="42" cy="162" rx="11" ry="7" fill="#ff9d9d"/><path d="M18 200q12 12 25 4" fill="none" stroke="#24508c" stroke-width="5" stroke-linecap="round"/></svg>`;
+
+/* ── 화면 ── */
+let tab=['sea','belly','rest'].includes(location.hash.slice(1))?location.hash.slice(1):'sea',word='',note='',find='',only=0;
+const TABS=[['sea','바다','<path d="M3 14c0-5 4-8 9-8 4 0 6 3 9 3 0 6-4 10-10 10-5 0-8-2-8-5Z"/><path d="M8 12h.01M12 6V3"/>'],['belly','고래 뱃속','<circle cx="9" cy="14" r="6"/><circle cx="17.500" cy="7.500" r="3.500"/><path d="M7 14h.01M11 14h.01"/>'],['rest','쉬기','<path d="M3 9h11a3 3 0 1 0-3-3M3 13h16a3 3 0 1 1-3 3M3 17h7"/>']];
+const hello=()=>{const h=held().length,n=S.name?S.name+', ':'';
+  return h?n+`걱정 ${h}개는 내 배 속에서 쿨쿨 자고 있어. 넌 하던 일을 해도 돼.`:n+'마음에 걸리는 게 있으면 나한테 줘. 내가 꿀꺽할게.'};
+const szl=n=>dot(n)+SIZE[n];
+// 걱정 방울이 서로 겹치지 않게 배 속에 자리를 잡는다
+const lay=l=>{const R0=[0,24,27,30,34,39],sum=l.reduce((a,x)=>a+Math.PI*R0[x.s]**2,0),f=Math.min(1,Math.sqrt(29000/(sum||1)));
+  const p=l.map((x,i)=>({x,r:R0[x.s]*f,a:208+Math.cos(i*2.4)*16*Math.sqrt(i+.3),b:212+Math.sin(i*2.4)*13*Math.sqrt(i+.3)}));
+  for(let n=0;n<260;n++){for(let i=0;i<p.length;i++)for(let j=0;j<i;j++){const u=p[i],v=p[j],dx=u.a-v.a||.1,dy=u.b-v.b||.1,d=Math.hypot(dx,dy),o=u.r+v.r+4-d;if(o>0){const k=o/d/2;u.a+=dx*k;u.b+=dy*k;v.a-=dx*k;v.b-=dy*k}}
+    for(const u of p){const dx=u.a-208,dy=u.b-216,q=Math.hypot(dx/(144-u.r),dy/(122-u.r));if(q>1){u.a=208+dx/q;u.b=216+dy/q}}}
+  return p};
+const V={
+sea(){const g=S.items.filter(x=>x.st!=='held').slice(-16),d=S.draft,todo=S.items.filter(x=>x.act&&(x.did?x.did===day(0):x.st==='held')),h=held().length;
+  return `<div id="sea" data-a="skip"><svg class="wave" viewBox="0 0 800 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0 13Q25 0 50 13T100 13T150 13T200 13T250 13T300 13T350 13T400 13T450 13T500 13T550 13T600 13T650 13T700 13T750 13T800 13V26H0Z" fill="var(--sea1)"/></svg>
+  <h1>걱정고래</h1><button id="gear" data-a="set" aria-label="설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.800"/><circle cx="8" cy="17" r="2.800"/></svg></button>
+  ${S.notes.length?`<button id="btl" data-a="letter" aria-label="유리병 쪽지 열기">${BOTTLE}</button>`:''}
+  <svg id="floor" viewBox="0 0 400 44" preserveAspectRatio="none" aria-hidden="true"><path d="M0 18C70 0 130 24 210 14S340 2 400 16v28H0Z" fill="var(--sand)"/><path d="M0 32c90-10 160 8 240 0s110-6 160 0v12H0Z" fill="var(--sand2)"/></svg>
+  <div id="fam"><div class="par ma"><div>${MOM}</div></div><div class="par pa"><div>${DAD}</div></div><div id="bb">${ME()}</div><div class="par ma fin"><div>${tint(FIN,VIOLET)}</div></div><div class="par pa fin"><div>${FIN}</div></div>${[14,30,46,62].map((x,i)=>`<div class="ht" style="left:${x}%;animation-delay:${i*.42}s">${HEART}</div>`).join('')}</div>
+  <div id="gems">${g.map(gem).join('')}</div><p id="say" aria-live="polite">${E(word||hello())}</p></div>
+  <div class="in">
+  ${note?`<section id="four" aria-live="polite">${FOUR}<p>${E(note)}</p></section>`:''}
+  <form id="feed" class="stk"><label for="wt"><h2>지금 무슨 걱정이 있어?</h2></label>
+  <textarea id="wt" rows="2" maxlength="500" placeholder="예) 내일 발표하다가 말이 막히면 어떡하지">${E(d.t)}</textarea>
+  <div class="chips" role="group" aria-label="걱정 종류">${KIND.map((k,i)=>`<button type="button" data-a="kind" data-v="${i}" aria-pressed="${+d.k===i}">${k}</button>`).join('')}</div>
+  <div><label for="ws" class="sp"><span>얼마나 큰 걱정이야?</span><b id="wsv">${szl(d.s)}</b></label><input type="range" id="ws" min="1" max="5" step="1" value="${+d.s}" style="--c:${COL[d.s]}"></div>
+  <button class="go">고래에게 맡기기</button></form>
+  ${S.items.length?`<button data-a="tab" data-v="belly">고래 뱃속 구경하기</button>`:''}
+  <button data-a="calm">지금 너무 떨려. 숨부터 쉴래</button>
+  ${todo.length?`<section class="card"><h3>걱정 대신 해 볼 일</h3><ul class="ls">${todo.map(x=>`<li><button data-a="did" data-v="${E(x.id)}" class="${x.did?'on':''}" aria-pressed="${!!x.did}" style="background:none!important;color:inherit!important">${x.did?LEAF:TODO}<div><span>${E(x.act)}</span></div></button></li>`).join('')}</ul></section>`:''}
+  </div>`},
+belly(){const h=held(),out=S.items.filter(x=>x.st!=='held'),a=S.items.filter(x=>x.st==='done'),n0=a.filter(x=>x.res===2).length,ok=out.length-a.length,cop=a.filter(x=>x.res===2&&x.cope<3).length;
+  return `<div class="in top"><div><h2>고래 뱃속 구경하기</h2><p>${h.length?`걱정 ${h.length}개가 쿨쿨 자고 있어. 궁금하면 톡 눌러 봐.`:'지금은 자고 있는 걱정이 하나도 없어.'}</p></div>
+  <div id="bel">${S.me==='girl'?tint(INSIDE,PINK).replace('</svg>','<g transform="translate(262 62) rotate(18) scale(1.15)">'+YBOW+'</g></svg>'):INSIDE}${h.length?'':'<p>텅 비었어.<br>꼬르륵, 배고파.</p>'}${lay(h.slice(-24)).map((u,i)=>`<button class="wb${only&&only!==u.x.s?' dim':''}" data-a="item" data-v="${E(u.x.id)}" aria-label="${SIZE[u.x.s]}: ${E(u.x.t)}" style="left:${(u.a-u.r)/3.9}%;top:${(u.b-u.r)/3.96}%;width:${u.r*2/3.9}%">${FACE(COL[u.x.s]).replace('<svg ',`<svg style="animation-delay:-${i*.7%5}s" `)}</button>`).join('')}<div class="in2">${out.slice(-7).map(gem).join('')}</div></div>
+  <div class="chips" role="group" aria-label="걱정 크기로 골라 보기">${[1,2,3,4,5].map(n=>`<button data-a="only" data-v="${n}" aria-pressed="${only===n}">${szl(n).replace(' 걱정','')} ${S.items.filter(x=>x.s===n).length}</button>`).join('')}</div>
+  ${h.length>24?`<p class="soft">그림에는 최근 걱정 24개만 보여. 나머지는 아래 목록에 있어.</p>`:''}
+  ${out.length?`<section class="card"><h3>${a.length?(n0*2>a.length?`걱정 ${a.length}개를 피하지 않고 끝까지 지켜봤어`:`결과가 나온 걱정 ${a.length}개 중에 ${a.length-n0}개는 걱정한 대로 되지 않았어`):`걱정 ${ok}개가 저절로 괜찮아졌어`}</h3><div class="dots">${out.slice(-60).map(gem).join('')}</div><p class="soft">색은 걱정의 크기야. 진주는 괜찮아졌거나 걱정한 대로 되지 않은 일${n0?', 조개는 정말 일어난 일':''}이야.${cop?` 일어난 일 가운데 ${cop}개도 잘 지나왔어.`:''}${a.length&&ok?` 저절로 괜찮아진 걱정도 ${ok}개 있어.`:''}</p></section>`:''}
+  ${S.items.length?`<section class="card"><h3>지금까지 맡긴 걱정</h3><input id="find" type="search" placeholder="걱정 찾기" aria-label="걱정 찾기" value="${E(find)}"><div id="all">${all()}</div></section>`:`<button class="go" data-a="tab" data-v="sea">걱정 하나 먹여 주기</button>`}</div>`},
+rest(){return `<div class="in top"><h2>몸이 먼저 편해지면 마음도 따라와</h2>
+  <div id="air"><div id="ring"></div><p><span class="big" id="airt">준비되면 시작해</span><br><span id="airs">4초 들이쉬고 6초 내쉬기</span></p></div>
+  <div class="two" id="airb"><button class="go" data-a="air" data-v="6">1분 숨 쉬기</button><button data-a="air" data-v="18">3분 숨 쉬기</button></div>
+  <section class="card" id="sense">${sense()}</section>
+  <section class="card"><h3>유리병 쪽지</h3>${S.notes.length?`<p>엄마 아빠 고래가 와서 안아 주고, 너를 생각하며 쓴 쪽지 ${S.notes.length}개 가운데 하나를 보여 줄 거야.</p><button data-a="letter">안아 줘</button>`:'<p>유리병이 비었어. 가족이 설정에서 쪽지를 써 두면 힘들 때 하나씩 꺼내 볼 수 있어.</p><button data-a="set">쪽지 써 두기</button>'}</section>
+  <button data-a="help">사람에게 도움받고 싶어</button></div>`}};
+const state=x=>x.st==='held'?'배 속에서 자는 중':x.st==='ok'?'이제 괜찮아짐':['일어나지 않음','걱정만큼은 아니었음','일어남'][x.res];
+const list=l=>l.length?`<ul class="ls">${l.map(x=>`<li><button data-a="item" data-v="${E(x.id)}">${gem(x)}<div>${E(x.t)}<small>${rel(D(new Date(x.at)))}, ${KIND[x.k]}, ${SIZE[x.s]}, ${state(x)}</small></div></button></li>`).join('')}</ul>`:'<p class="soft">여기에 맞는 걱정이 없어.</p>';
+const all=()=>list(S.items.filter(x=>(!only||x.s===only)&&(!find||(x.t+KIND[x.k]).includes(find))).slice().reverse().slice(0,200));
+
+/* 오감 찾기 */
+const SEN=[[5,'눈에 보이는 것'],[4,'몸에 닿는 것'],[3,'들리는 소리'],[2,'나는 냄새'],[1,'입안에서 느껴지는 맛']];let si=0,sc=0;
+const sense=()=>si>4?`<h3>다 찾았어. 지금 여기로 돌아왔네</h3><button data-a="sense0">한 번 더 하기</button>`:`<h3>${SEN[si][1]} ${SEN[si][0]}개 찾기</h3><p>${si?'찾을 때마다 하나씩 눌러.':'머릿속이 시끄러울 때 해 봐. 찾을 때마다 하나씩 눌러.'}</p><div class="beads">${Array.from({length:SEN[si][0]},(_,i)=>`<button data-a="bead" class="${i<sc?'y':''}" aria-label="${i<sc?'찾음':'하나 찾았어'}"></button>`).join('')}</div>`;
+
+/* 숨 쉬기 */
+let airT=[];
+const airStop=()=>{airT.forEach(clearTimeout);airT=[]};
+const breathe=n=>{airStop();const r=$('ring'),t=$('airt'),s=$('airs');$('airb').innerHTML='<button data-a="airx" style="grid-column:1/-1">그만하기</button>';
+  $('air').scrollIntoView({block:'nearest'});
+  const at=(ms,f)=>airT.push(setTimeout(()=>{if($('ring')===r)f()},ms));
+  const step=(a,sec,big,i)=>{at(a*1000,()=>{r.style.transition=`transform ${sec}s ease-in-out`;r.style.transform=`scale(${big?1.150:.45})`;t.textContent=big?'들이쉬기':'천천히 내쉬기'});for(let k=0;k<sec;k++)at((a+k)*1000,()=>s.textContent=`${sec-k}초, ${n}번 중 ${i+1}번째`)};
+  for(let i=0;i<n;i++){step(i*10,4,true,i);step(i*10+4,6,false,i)}
+  at(n*10000,()=>{t.textContent='잘했어';s.textContent='아까보다 조금 느려졌지?';airBtns()})};
+const airBtns=()=>{airStop();const b=$('airb');if(b)b.innerHTML='<button class="go" data-a="air" data-v="6">1분 숨 쉬기</button><button data-a="air" data-v="18">3분 숨 쉬기</button>'};
+
+/* ── 엄마 아빠 고래가 와서 안아 주고 돌아간다. 바다를 누르면 건너뛴다 ── */
+let hugT=[],hugEnd=null;
+const hugOff=()=>{hugT.forEach(clearTimeout);hugT=[];hugEnd=null;const f=$('fam');if(f)f.className=''};
+const hug=then=>{const f=$('fam'),say=t=>{$('say').textContent=t};if(!f)return then();
+  $('main').scrollTo({top:0});f.style.setProperty('--off',$('sea').clientWidth/2+f.clientWidth*.6+'px');void f.offsetWidth;
+  hugEnd=()=>{hugOff();say(word||hello());then()};
+  const at=(ms,g)=>hugT.push(setTimeout(g,ms));
+  f.className='in';say('어, 엄마 아빠다!');
+  at(1350,()=>{f.className='in hug';say('꼬옥. 괜찮아, 엄마 아빠가 있잖아.')});
+  at(4300,()=>{f.className='in';say('우리 식구 모두 네 편이야.')});
+  at(4900,()=>{f.className='in turn'});at(5250,()=>{f.className='in turn gone'});at(6350,()=>hugEnd?.())};
+
+const render=top=>{airStop();hugOff();const m=$('main'),y=m.scrollTop;m.innerHTML=V[tab]();m.scrollTop=top?0:y;
+  $('nav').innerHTML=TABS.map(([i,t,p])=>`<button data-a="tab" data-v="${i}" ${tab===i?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>${t}</button>`).join('')};
+const go=t=>{tab=t;word=note='';try{history.replaceState(null,'','#'+t)}catch{}render(true)};
+let tt;const toast=(m,undo)=>{const e=$('toast');e.innerHTML=`<span style="padding:8px 8px 8px 0">${E(m)}</span>${undo?'<button data-a="undo">되돌리기</button>':''}`;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,undo?7000:3500);back0=undo||null};
+let back0=null;
+const snap=()=>{const j=JSON.stringify(S);return()=>{S=fix(JSON.parse(j));save();render()}};
+
+/* ── 창 ── */
+let dv=null;
+const dlg=(h,kind)=>{dv=kind||null;$('dlgin').innerHTML=h;const d=$('dlg');if(!d.open)d.showModal();d.scrollTop=0};
+const X='<button data-a="close">닫기</button>';
+const HELP=[['청소년상담','1388','친구, 학교, 가족, 마음 고민 무엇이든. 24시간. 휴대폰은 지역번호를 먼저 눌러. (예: 서울 02-1388)',0],['자살예방상담','109','죽고 싶거나 사라지고 싶은 마음이 들 때. 24시간',1],['학교폭력 신고','117','맞거나 괴롭힘, 따돌림, 협박을 당할 때',1],['경찰','112','지금 바로 위험할 때',1]];
+const help=big=>dlg(`<h2>${big?'이 걱정은 고래 혼자 맡으면 안 될 것 같아':'사람에게 도움받기'}</h2><p>${big?'많이 힘들었겠다. 적어 줘서 고마워. 네 잘못이 아니야. 지금 믿을 수 있는 어른에게 이 화면을 보여 주거나, 아래로 전화해 줘.':'며칠째 잠이 안 오거나 밥맛이 없거나 학교 가기가 힘들면, 혼자 참을 일이 아니야. 부모님이나 선생님께 먼저 말해 봐. 말하기 어려우면 여기에 해도 돼.'}</p><div>${HELP.map(([a,b,c,l])=>`<${l?`a href="tel:${b}"`:'div'} class="tel"><span><b>${a}</b><br><span class="soft">${c}</span></span><span class="big">${b}</span></${l?'a':'div'}>`).join('')}</div>${X}`);
+const setv=()=>dlg(`<h2>설정</h2>
+ <div class="stk" role="group" aria-label="내 고래 고르기"><span>내 고래 고르기</span><div class="two"><button class="pick" data-a="me" data-v="son" aria-pressed="${S.me!=='girl'}">${PLAIN}아들 고래</button><button class="pick" data-a="me" data-v="girl" aria-pressed="${S.me==='girl'}">${GIRL}딸 고래</button></div></div>
+ <div class="stk"><label for="nm">고래가 부를 이름</label><input id="nm" maxlength="12" value="${E(S.name)}" placeholder="안 적어도 돼"></div>
+ <section class="card"><h3>유리병 쪽지 ${S.notes.length}개</h3><p class="soft">부모님이 응원하는 말을 써 두는 곳이에요. 처음부터 들어 있는 쪽지도 우리 집 말투로 고칠 수 있어요.</p><textarea id="nt" rows="3" maxlength="600" aria-label="쪽지 내용" placeholder="예) 네가 애쓴 걸 알아. 오늘 저녁에 맛있는 거 먹자.">${E(S.nd)}</textarea><button data-a="addnote">${S.ne?'고친 쪽지 넣기':'새 쪽지 넣기'}</button>
+ ${S.notes.length?`<details id="nl"><summary>들어 있는 쪽지 보기</summary><ul class="ls">${S.notes.map(n=>`<li style="padding:12px 0"><p style="margin-bottom:8px">${E(say1(n))}</p><div class="row"><button data-a="ednote" data-v="${E(n.id)}">고치기</button><button data-a="delnote" data-v="${E(n.id)}">빼기</button></div></li>`).join('')}</ul></details>`:''}</section>
+ <details><summary>부모님께: 이렇게 도와주세요</summary>
+ <p>걱정을 억지로 없애려고 하면 오히려 더 떠오르기 쉬워요. 이 앱은 걱정을 <b>글로 꺼내 고래 배 속에 넣어 두고, 내킬 때 구경하면서 어떻게 됐는지 남기게</b> 해 줘요.</p>
+ <p>"걱정하지 마" 대신 "그게 걱정됐구나. 고래한테 줄까?"라고 말해 주세요.</p>
+ <p>가끔 같이 뱃속을 구경하면서 "이 걱정은 어떻게 됐어?" 하고 물어봐 주세요. 걱정한 대로 되지 않은 일이 쌓이면 다음 걱정을 견디기가 쉬워져요.</p>
+ <p>적은 걱정은 이 기기에만 저장돼요. 몰래 보지 않겠다고 약속해 주시면 아이가 더 솔직하게 적어요.</p>
+ <p>이 앱은 치료를 대신하지 않아요. 걱정 때문에 잠, 식사, 등교가 2주 넘게 힘들면 학교 상담실(위클래스)이나 소아청소년정신과에 상의해 주세요.</p></details>
+ <details><summary>기록 옮기기와 지우기</summary><div class="stk"><p class="soft">휴대폰을 바꿀 때 복사해서 새 앱에 붙여 넣으면 돼. 브라우저 기록을 지우면 걱정 기록도 사라지니 가끔 복사해 두자.</p><button data-a="copy">내 기록 복사하기</button><textarea id="imp" rows="2" aria-label="옮길 기록" placeholder="복사한 기록을 여기에 붙여 넣기"></textarea><button data-a="imp">이 기록으로 바꾸기</button><button data-a="wipe">기록 모두 지우기</button></div></details>
+ <button data-a="help">도움받을 곳 보기</button><button class="go" data-a="close">다 됐어</button>`,'set');
+const item=x=>dlg(`<p class="soft">맡긴 날 ${rel(D(new Date(x.at)))}, ${KIND[x.k]}, ${state(x)}</p><textarea id="ed" rows="3" maxlength="500" aria-label="걱정 내용">${E(x.t)}</textarea>
+ <div><label for="es" class="sp"><span>${x.st==='held'?'지금은 얼마나 커?':'걱정의 크기'}</span><b id="esv">${szl(x.s)}</b></label><input type="range" id="es" min="1" max="5" step="1" value="${x.s}" style="--c:${COL[x.s]}"></div>
+ <details ${x.act||x.note?'open':''}><summary>걱정에게 해 줄 것이 있다면</summary><div class="stk"><label for="ea">내가 할 수 있는 작은 일</label><input id="ea" maxlength="200" value="${E(x.act)}" placeholder="예) 발표 첫 문장만 세 번 읽기"><label for="en">친한 친구의 걱정이라면 해 줄 말</label><textarea id="en" rows="2" maxlength="400">${E(x.note)}</textarea></div></details>
+ ${x.st==='held'?`<section class="card"><h3>이 걱정, 어떻게 됐어?</h3><p class="soft">아직 모르면 그냥 재워 둬도 돼.</p><div class="stk"><button data-a="ok" data-v="${E(x.id)}">이제 괜찮아졌어</button>${['걱정한 일은 안 일어났어','조금 있었지만 걱정만큼은 아니었어','정말 일어났어'].map((t,i)=>`<button data-a="res${i}" data-v="${E(x.id)}">${t}</button>`).join('')}</div></section>`:`<button data-a="again" data-v="${E(x.id)}">다시 배 속에 넣기</button>`}
+ <button class="go" data-a="edit" data-v="${E(x.id)}">다 봤어</button><div class="two"><button data-a="show" data-v="${E(x.id)}">부모님께 보여 줄래</button><button data-a="del" data-v="${E(x.id)}">지우기</button></div>`);
+// 모든 쪽지를 한 번씩 본 뒤에 다시 돈다
+const letter=()=>{let l=S.notes.filter(n=>!S.seen.includes(n.id));if(!l.length){const last=S.seen.at(-1);S.seen=[];l=S.notes.filter(n=>n.id!==last);if(!l.length)l=S.notes}if(!l.length)return;
+  const n=l[Math.floor(Math.random()*l.length)];S.seen.push(n.id);save();note=say1(n);render(true);const r=$('four').getBoundingClientRect(),o=r.bottom-$('main').getBoundingClientRect().bottom+12;if(o>0)$('main').scrollTo({top:o,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+const copy=async(t,m)=>{try{await navigator.clipboard.writeText(t);toast(m)}catch{toast('복사하지 못했어. 화면을 직접 보여 줘.')}};
+const HARD=/죽고\s*싶|죽었으면|죽어\s*버|죽을래|죽을까|자살|자해|손목을?\s*(긋|그었)|살기\s*싫|살고\s*싶지|사라지고\s*싶|없어지고\s*싶|(내가|나만)\s*(없어지|없어졌|사라지|사라졌|없으)|때리|때려|때렸|때릴|얻어\s*맞|맞고\s*(있|왔|다녀)|협박|괴롭|왕따|따돌|은따|성폭|성추행|몸\s*사진/;
+
+/* 고래가 삼키는 장면 */
+const eat=(txt,size,from,then)=>{const m=$('main');m.scrollTo({top:0});const w=$('whale');if(!w)return then();
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return then();
+  const p=document.createElement('div');p.className='pap';p.style.background=COL[size];p.textContent=txt;document.body.append(p);
+  const r=w.getBoundingClientRect(),x=r.left+r.width*.17,y=r.top+r.height*.62,pw=p.offsetWidth,ph=p.offsetHeight,sx=Math.min(innerWidth-pw-20,Math.max(20,from.left+20)),sy=Math.min(innerHeight-150,from.top);
+  p.style.left=p.style.top=0;w.classList.add('eat');
+  const a=p.animate([{transform:`translate(${sx}px,${sy}px) rotate(-3deg)`},{transform:`translate(${Math.max(8,x-pw/2-20)}px,${y-ph/2+30}px) rotate(-9deg) scale(.7)`,offset:.65},{transform:`translate(${x-pw/2+18}px,${y-ph/2}px) rotate(6deg) scale(.04)`}],{duration:1250,easing:'ease-in-out',fill:'forwards'});
+  let end=false;const f=()=>{if(end)return;end=true;p.remove();w.classList.remove('eat');w.classList.add('calm');then()};a.onfinish=f;setTimeout(f,1500)};
+
+const feed=()=>{const t=S.draft.t.trim(),ta=$('wt');if(!t){ta.focus();return toast('한 줄만 적어 줘도 돼.')}
+  const u=snap(),from=ta.getBoundingClientRect(),z=+S.draft.s;ta.blur();
+  S.items.push({id:uid(),t,k:+S.draft.k,s:z,at:+now(),st:'held',res:0,act:'',note:'',did:''});S.draft={t:'',k:6,s:3};save();ta.value='';
+  eat(t,z,from,()=>{note='';word=HARD.test(t)?'말해 줘서 고마워. 이건 믿을 수 있는 어른과 같이 들자.':'꿀꺽. 배 속에 잘 넣어 뒀어. 이제 잊어버려도 돼.';if(tab==='sea'){render();$('whale').classList.add('calm')}
+    if(HARD.test(t))help(true);else toast('고래가 걱정을 삼켰어.',u)})};
+// 걱정 창에서 고친 내용을 담는다
+const keep=v=>{const x=get(v),t=$('ed').value.trim();if(t)x.t=t;x.s=+$('es').value;x.act=$('ea').value.trim();if(!x.act)x.did='';x.note=$('en').value.trim();return x};
+const over=(v,o,m,u)=>{Object.assign(get(v),o,{end:day(0)});save();$('dlg').close();render();toast(m,u)};
+let undoC=null;
+
+// 처음부터 들어 있는 쪽지의 '아들'은 딸 고래를 고르면 '딸'로 보인다
+const say1=n=>S.me==='girl'&&LETTERS.includes(n.t)?n.t.replace('아들이','딸이'):n.t;
+const A={
+me(v){S.me=v;note='';save();render();setv();document.querySelector('.pick[data-v='+v+']').focus()},
+tab:v=>go(v),kind:v=>{S.draft.k=+v;save();for(const b of document.querySelectorAll('[data-a=kind]'))b.setAttribute('aria-pressed',b.dataset.v===v)},
+only(v){only=only===+v?0:+v;render()},
+calm(){go('rest');breathe(6)},air:v=>breathe(+v),airx(){airBtns();$('ring').style.transform='';$('airt').textContent='준비되면 시작해';$('airs').textContent='4초 들이쉬고 6초 내쉬기'},
+set:setv,help(){help()},close(){$('dlg').close()},undo(){const f=back0;$('toast').hidden=true;back0=null;word='';f?.()},
+letter(){if(hugEnd)return hugEnd();$('toast').hidden=true;if(tab!=='sea')go('sea');else if(note){note='';render(true)}hug(letter)},skip(){hugEnd?.()},
+did(v){const x=get(v);x.did=x.did?'':day(0);save();if(x.did)word='해냈네. 걱정 대신 행동을 했어.';render()},
+bead(){if(++sc>=SEN[si][0]){si++;sc=0}$('sense').innerHTML=sense()},sense0(){si=sc=0;$('sense').innerHTML=sense()},
+item:v=>item(get(v)),edit(v){keep(v);save();$('dlg').close();render()},
+ok(v){const u=snap();keep(v);over(v,{st:'ok'},'걱정이 스르르 진주가 됐어.',u)},
+res0(v){const u=snap();keep(v);over(v,{st:'done',res:0},'걱정이 진주가 됐어.',u)},
+res1(v){const u=snap();keep(v);over(v,{st:'done',res:1},'걱정보다 작은 일이었네. 진주가 됐어.',u)},
+res2(v){undoC=snap();keep(v);save();dlg(`<h2>그 일을 어떻게 지나왔어?</h2><p class="q">${E(get(v).t)}</p><div class="stk">${['생각보다 괜찮았어','힘들었지만 지나갔어','아직 많이 힘들어'].map((t,i)=>`<button data-a="cope${i+1}" data-v="${E(v)}">${t}</button>`).join('')}</div>`)},
+cope1(v){over(v,{st:'done',res:2,cope:1},'걱정보다 네가 더 셌네.',undoC)},cope2(v){over(v,{st:'done',res:2,cope:2},'힘든 일을 지나왔구나. 정말 애썼어.',undoC)},
+cope3(v){over(v,{st:'done',res:2,cope:3},'말해 줘서 고마워.');help()},
+again(v){keep(v);over(v,{st:'held',res:0,cope:0},'다시 배 속에 넣었어.')},
+del(v){const u=snap();S.items=S.items.filter(x=>x.id!==v);save();$('dlg').close();render();toast('걱정을 지웠어.',u)},
+async show(v){const x=keep(v),t=`요즘 이런 걱정이 있어요.\n"${x.t}"\n같이 얘기해 주세요.`;save();$('dlg').close();render();if(!ART&&navigator.share){try{await navigator.share({text:t});return}catch(e){if(e.name==='AbortError')return}}copy(t,'복사했어. 부모님께 보내는 메시지에 붙여 넣어.')},
+addnote(){const t=S.nd.trim();if(!t)return $('nt').focus();const n=S.notes.find(n=>n.id===S.ne);if(n)n.t=t;else S.notes.push({id:uid(),t});S.nd=S.ne='';save();setv();$('nl').open=true;toast('유리병에 넣었어요.')},
+ednote(v){S.ne=v;S.nd=say1(S.notes.find(n=>n.id===v));save();setv();$('nt').focus()},
+delnote(v){S.notes=S.notes.filter(n=>n.id!==v);if(S.ne===v)S.nd=S.ne='';save();setv();if($('nl'))$('nl').open=true},
+copy(){$('dlg').close();copy('WHALE1:'+JSON.stringify(S),'기록을 복사했어. 메모 앱에 붙여 두면 돼.')},
+imp(){const t=$('imp').value.trim();let o;try{if(!t.startsWith('WHALE1:'))throw 0;o=JSON.parse(t.slice(7));if(!Array.isArray(o.items))throw 0}catch{$('dlg').close();return toast('걱정고래에서 복사한 기록이 아니야.')}
+  const u=snap();S=fix(o);save();$('dlg').close();render(true);toast('기록을 옮겼어.',u)},
+wipe(){dlg(`<h2>기록을 모두 지울까?</h2><p>걱정 ${S.items.length}개가 사라지고, 유리병 쪽지는 처음 들어 있던 ${LETTERS.length}개로 돌아가.</p><div class="two"><button data-a="wipe2">모두 지우기</button><button class="go" data-a="close">그대로 둘래</button></div>`)},
+wipe2(){const u=snap();S=fix({me:S.me});only=0;find='';save();$('dlg').close();go('sea');toast('모두 지웠어.',u)}};
+document.addEventListener('click',e=>{if(e.target===$('dlg'))return $('dlg').close();const b=e.target.closest('[data-a]');if(b&&A[b.dataset.a])A[b.dataset.a](b.dataset.v)});
+document.addEventListener('submit',e=>{e.preventDefault();feed()});
+document.addEventListener('input',e=>{const i=e.target.id,v=e.target.value;
+  if(i==='ws'||i==='es'){e.target.style.setProperty('--c',COL[v]);$(i+'v').innerHTML=szl(+v);if(i==='es')return;S.draft.s=+v}
+  else if(i==='wt')S.draft.t=v;else if(i==='nt')S.nd=v;else if(i==='nm')S.name=v.trim();
+  else if(i==='find'){find=v.trim();$('all').innerHTML=all();return}else return;save()});
+$('dlg').addEventListener('close',()=>{if(dv==='set')render();dv=null});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(V[h]&&h!==tab)go(h)});
+// 다시 열었을 때 날짜가 바뀌었으면 화면을 새로 그린다
+let seen='';const fresh=()=>{const k=day(0);if(seen&&k!==seen&&!$('dlg').open&&!airT.length&&!hugEnd&&!/TEXTAREA|INPUT/.test(document.activeElement?.tagName)){word='';render()}seen=k};
+setInterval(fresh,20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)fresh()});
+addEventListener('storage',e=>{if(e.key===KEY){try{S=fix(JSON.parse(e.newValue));if(!hugEnd&&!$('dlg').open&&!/TEXTAREA|INPUT/.test(document.activeElement?.tagName))render()}catch{}}});
+const boot=d=>{if(d&&V[d.tab])tab=d.tab;render(true);fresh()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({tab}));hot?.ready?hot.ready(boot):boot(hot?.data);
+if(!ART&&'serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
