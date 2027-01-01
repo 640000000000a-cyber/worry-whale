@@ -29,6 +29,7 @@ main{flex:1;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
 .top{padding-top:calc(22px + env(safe-area-inset-top,0px))}
 .soft{color:var(--soft);font-size:15px}
 button{font-size:18px;min-height:48px;border:0;border-radius:16px;padding:10px 18px;color:var(--ink);background:var(--tint);cursor:pointer;touch-action:manipulation}
+a.btn{display:grid;place-items:center;min-height:48px;border-radius:16px;padding:10px 18px;background:var(--coral);color:var(--on);text-decoration:none;text-align:center;font:18px/1.4 Jua,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
 button:active{transform:scale(.97)}
 button.go{background:var(--coral);color:var(--on)}
 button.link{background:none;color:var(--soft);font-size:16px;text-decoration:underline;text-underline-offset:4px;min-height:44px;padding:6px 8px}
@@ -49,13 +50,13 @@ input[type=range]{width:100%;height:44px;margin:0;background:none;appearance:non
 .card{background:var(--card);border-radius:22px;padding:18px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 .sp{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
 /* 바다 */
-#sea{--sf:calc(68px + env(safe-area-inset-top,0px));position:relative;height:calc(clamp(290px,39vh,430px) + env(safe-area-inset-top,0px));background:linear-gradient(var(--sky) 0 var(--sf),var(--sea1) var(--sf),var(--sea2));overflow:hidden}
+#sea{--sf:calc(68px + env(safe-area-inset-top,0px));position:relative;height:calc(clamp(250px,36vh,430px) + env(safe-area-inset-top,0px));background:linear-gradient(var(--sky) 0 var(--sf),var(--sea1) var(--sf),var(--sea2));overflow:hidden}
 #sea .wave{position:absolute;left:0;width:200%;height:26px;top:calc(var(--sf) - 13px)}
 #sea h1{position:absolute;left:max(18px,calc(50% - 282px));top:calc(12px + env(safe-area-inset-top,0px));font-size:25px;line-height:44px;color:light-dark(#0e3d5c,#e6f5f6)}
 #gear{position:absolute;right:max(12px,calc(50% - 288px));top:calc(12px + env(safe-area-inset-top,0px));width:44px;min-height:44px;padding:9px;background:none;color:light-dark(#0e3d5c,#e6f5f6)}
 #say{z-index:5;position:absolute;left:50%;top:calc(var(--sf) + 14px);transform:translateX(-50%);width:min(88%,430px);text-align:center;color:#fff;font:19px/1.4 Jua,"Malgun Gothic",sans-serif;text-shadow:0 1px 3px #06395a99}
 /* 아이 고래와 엄마 아빠. 엄마 아빠의 몸은 아이 뒤에, 지느러미는 아이 앞에 둔다 */
-#fam{position:absolute;left:50%;bottom:9%;width:min(92%,420px,46vh);aspect-ratio:360/224;transform:translateX(-50%)}
+#fam{position:absolute;left:50%;bottom:9%;width:min(92%,420px,37vh);aspect-ratio:360/224;transform:translateX(-50%)}
 #fam>*{position:absolute}#fam svg{display:block;width:100%;overflow:visible}
 #bb{left:28%;width:44%;bottom:0;z-index:2;transform:scale(1.3);transform-origin:50% 100%;transition:transform .6s ease-in-out}
 #whale{animation:bob 5s ease-in-out infinite}
@@ -218,10 +219,12 @@ const isD=s=>/^\d{4}-\d\d-\d\d$/.test(s);
 const fix=o=>{o=o&&typeof o==='object'?o:{};
   // 1판의 'wait'(결과 기다리는 중)는 이제 그냥 배 속에 있는 걱정이다
   const items=(Array.isArray(o.items)?o.items:[]).filter(x=>x&&typeof x.t==='string').map(x=>({...x,id:String(x.id||uid()),k:KIND[x.k]?+x.k:6,s:Math.min(5,Math.max(1,Math.round(+x.s)||3)),at:+x.at||Date.now(),st:['ok','done'].includes(x.st)?x.st:'held',res:[0,1,2].includes(x.res)?x.res:0,act:String(x.act||''),note:String(x.note||''),did:isD(x.did)?x.did:''}));
+  items.forEach(x=>{if(!(x.s0>=1&&x.s0<=5))delete x.s0;if(!isD(x.nx))delete x.nx});
   const notes=(Array.isArray(o.notes)?o.notes:[]).filter(n=>n&&n.t).map(n=>({id:String(n.id||uid()),t:String(n.t)}));
   if(!o.seed)LETTERS.forEach((t,i)=>{if(!notes.some(n=>n.t===t))notes.push({id:'L'+i,t})});
-  return{v:2,seed:1,me:o.me==='girl'?'girl':'son',name:String(o.name||''),items,notes,seen:Array.isArray(o.seen)?o.seen.map(String):[],draft:{t:'',k:6,s:3,...(o.draft||{})},nd:String(o.nd||''),ne:String(o.ne||'')}};
-let S;try{S=fix(JSON.parse(localStorage.getItem(KEY)))}catch{S=fix()}
+  return{v:2,seed:1,me:o.me==='girl'?'girl':'son',name:String(o.name||''),items,notes,seen:Array.isArray(o.seen)?o.seen.map(String):[],draft:{t:'',k:6,s:3,...(o.draft||{})},ask:isD(o.ask)?o.ask:'',nd:String(o.nd||''),ne:String(o.ne||'')}};
+// 읽지 못하는 기록을 만나면 빈 기록으로 덮어쓰기 전에 원본을 따로 남긴다
+let S,broken=false;{let raw=null;try{raw=localStorage.getItem(KEY);S=fix(JSON.parse(raw))}catch{S=fix();if(raw){broken=true;try{if(!localStorage.getItem(KEY+'-broken'))localStorage.setItem(KEY+'-broken',raw)}catch{}}}}
 let warned=false;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{if(!warned){warned=true;toast('이 브라우저에는 저장할 수 없어. 창을 닫으면 사라져.')}}};
 const get=id=>S.items.find(x=>x.id===id);
@@ -283,7 +286,7 @@ const INSIDE=`<svg viewBox="0 0 390 396" aria-hidden="true"><g fill="none" strok
 <circle cx="62" cy="136" r="11" fill="#0c2036"/><circle cx="58" cy="131.500" r="4" fill="#fff"/><ellipse cx="42" cy="162" rx="11" ry="7" fill="#ff9d9d"/><path d="M18 200q12 12 25 4" fill="none" stroke="#24508c" stroke-width="5" stroke-linecap="round"/></svg>`;
 
 /* ── 화면 ── */
-let tab=['sea','belly','rest'].includes(location.hash.slice(1))?location.hash.slice(1):'sea',word='',note='',find='',only=0;
+let tab=['sea','belly','rest'].includes(location.hash.slice(1))?location.hash.slice(1):'sea',word='',note='',find='',only=0,act='';
 const TABS=[['sea','바다','<path d="M3 14c0-5 4-8 9-8 4 0 6 3 9 3 0 6-4 10-10 10-5 0-8-2-8-5Z"/><path d="M8 12h.01M12 6V3"/>'],['belly','고래 뱃속','<circle cx="9" cy="14" r="6"/><circle cx="17.500" cy="7.500" r="3.500"/><path d="M7 14h.01M11 14h.01"/>'],['rest','쉬기','<path d="M3 9h11a3 3 0 1 0-3-3M3 13h16a3 3 0 1 1-3 3M3 17h7"/>']];
 const jo=(w,a,b)=>w+((w.charCodeAt(w.length-1)-44032)%28>0?a:b);
 // 엄마 앱과 아빠 앱에서 띄운 편지. 새 편지가 있으면 유리병이 반짝이고, 안아 준 뒤에 그 편지가 나온다
@@ -291,6 +294,10 @@ let nl=null;const mail=()=>ART?[]:BTL.unread(),btlH=()=>{const n=mail().length;r
 const hello=()=>{const h=held().length,n=S.name?S.name+', ':'',m=mail();
   if(m.length)return n+`${jo(m[0].from,'이','가')} 보낸 유리병이 떠내려왔어. 눌러 봐.`;
   return h?n+`걱정 ${h}개는 내 배 속에서 쿨쿨 자고 있어. 넌 하던 일을 해도 돼.`:n+'마음에 걸리는 게 있으면 나한테 줘. 내가 꿀꺽할게.'};
+// 맡긴 지 사흘이 지난 걱정을 하루에 하나만, 내용은 가린 채 다시 묻는다
+const revisit=()=>S.ask===day(0)?null:held().find(x=>D(new Date(x.at))<=day(-3)&&(!x.nx||x.nx<=day(0))&&!HARD.test(x.t));
+// 같은 종류의 지난 걱정이 실제로 어땠는지
+const past=k=>{const l=S.items.filter(x=>x.k===k&&x.st!=='held'),n=l.filter(x=>x.st==='ok'||x.res<2).length;return k!==6&&l.length>1&&n*2>l.length?`꿀꺽. 지난 ${KIND[k]} 걱정 ${l.length}개 중에 ${n}개는 걱정만큼은 아니었어.`:''};
 const szl=n=>dot(n)+SIZE[n];
 // 걱정 방울이 서로 겹치지 않게 배 속에 자리를 잡는다
 const lay=l=>{const R0=[0,24,27,30,34,39],sum=l.reduce((a,x)=>a+Math.PI*R0[x.s]**2,0),f=Math.min(1,Math.sqrt(29000/(sum||1)));
@@ -299,7 +306,7 @@ const lay=l=>{const R0=[0,24,27,30,34,39],sum=l.reduce((a,x)=>a+Math.PI*R0[x.s]*
     for(const u of p){const dx=u.a-208,dy=u.b-216,q=Math.hypot(dx/(144-u.r),dy/(122-u.r));if(q>1){u.a=208+dx/q;u.b=216+dy/q}}}
   return p};
 const V={
-sea(){const g=S.items.filter(x=>x.st!=='held').slice(-16),d=S.draft,todo=S.items.filter(x=>x.act&&(x.did?x.did===day(0):x.st==='held')),h=held().length;
+sea(){const g=S.items.filter(x=>x.st!=='held').slice(-16),d=S.draft,todo=S.items.filter(x=>x.act&&(x.did?x.did===day(0):x.st==='held')),h=held().length,old=revisit();
   return `<div id="sea" data-a="skip"><svg class="wave" viewBox="0 0 800 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0 13Q25 0 50 13T100 13T150 13T200 13T250 13T300 13T350 13T400 13T450 13T500 13T550 13T600 13T650 13T700 13T750 13T800 13V26H0Z" fill="var(--sea1)"/></svg>
   <h1>걱정고래</h1><button id="gear" data-a="set" aria-label="설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.800"/><circle cx="8" cy="17" r="2.800"/></svg></button>
   <span id="bw">${btlH()}</span>
@@ -308,40 +315,46 @@ sea(){const g=S.items.filter(x=>x.st!=='held').slice(-16),d=S.draft,todo=S.items
   <div id="gems">${g.map(gem).join('')}</div><p id="say" aria-live="polite">${E(word||hello())}</p></div>
   <div class="in">
   ${note?`<section id="four" aria-live="polite">${FOUR}${nl?`<div class="fr"><b>${E(jo(nl.from,'이','가'))} 보낸 편지</b><span>${BTL.when(nl.made_at)}</span></div>`:''}<p>${E(note)}</p>${nl?`<div class="fb"><button data-a="heart" ${nl.heart?'disabled':''}>${nl.heart?'하트를 보냈어':'하트 보내기'}</button></div>`:''}</section>`:''}
+  ${act&&get(act)?`<form id="actf" class="card"><h3>이 걱정에 네가 할 수 있는 작은 일이 있을까?</h3><p class="soft">없어도 괜찮아. 그런 걱정은 고래가 맡으면 돼.</p><input id="qa" maxlength="200" aria-label="내가 할 수 있는 작은 일" placeholder="예) 발표 첫 문장만 세 번 읽기"><div class="row"><button class="go">적어 두기</button><button type="button" class="f" data-a="noact">없어, 맡길래</button></div></form>`:''}
   <form id="feed" class="stk"><label for="wt"><h2>지금 무슨 걱정이 있어?</h2></label>
   <textarea id="wt" rows="2" maxlength="500" placeholder="예) 내일 발표하다가 말이 막히면 어떡하지">${E(d.t)}</textarea>
   <div class="chips" role="group" aria-label="걱정 종류">${KIND.map((k,i)=>`<button type="button" data-a="kind" data-v="${i}" aria-pressed="${+d.k===i}">${k}</button>`).join('')}</div>
-  <div><label for="ws" class="sp"><span>얼마나 큰 걱정이야?</span><b id="wsv">${szl(d.s)}</b></label><input type="range" id="ws" min="1" max="5" step="1" value="${+d.s}" style="--c:${COL[d.s]}"></div>
+  <div><label for="ws" class="sp"><span>얼마나 큰 걱정이야?</span><b id="wsv">${szl(d.s)}</b></label><input type="range" id="ws" min="1" max="5" step="1" value="${+d.s}" aria-valuetext="${SIZE[d.s]}" style="--c:${COL[d.s]}"></div>
   <button class="go">고래에게 맡기기</button></form>
   ${S.items.length?`<button data-a="tab" data-v="belly">고래 뱃속 구경하기</button>`:''}
   <button data-a="calm">지금 너무 떨려. 숨부터 쉴래</button>
+  ${old?`<section class="card"><h3>${md(D(new Date(old.at)))}에 맡긴 ${old.k===6?'':KIND[old.k]+' '}걱정, 어떻게 됐어?</h3><div class="row"><button class="f" data-a="look" data-v="${E(old.id)}">보러 갈래</button><button class="f" data-a="later" data-v="${E(old.id)}">더 재울래</button></div></section>`:''}
   ${todo.length?`<section class="card"><h3>걱정 대신 해 볼 일</h3><ul class="ls">${todo.map(x=>`<li><button data-a="did" data-v="${E(x.id)}" class="${x.did?'on':''}" aria-pressed="${!!x.did}" style="background:none!important;color:inherit!important">${x.did?LEAF:TODO}<div><span>${E(x.act)}</span></div></button></li>`).join('')}</ul></section>`:''}
   </div>`},
 belly(){const h=held(),out=S.items.filter(x=>x.st!=='held'),a=S.items.filter(x=>x.st==='done'),n0=a.filter(x=>x.res===2).length,ok=out.length-a.length,cop=a.filter(x=>x.res===2&&x.cope<3).length;
-  return `<div class="in top"><div><h2>고래 뱃속 구경하기</h2><p>${h.length?`걱정 ${h.length}개가 쿨쿨 자고 있어. 궁금하면 톡 눌러 봐.`:'지금은 자고 있는 걱정이 하나도 없어.'}</p></div>
+  return `<div class="in top"><div><h2>고래 뱃속 구경하기</h2><p>${h.length?`걱정 ${h.length}개가 쿨쿨 자고 있어. 궁금하면 톡 눌러 봐.`:'지금은 자고 있는 걱정이 하나도 없어.'}${S.items.some(less)?` 처음보다 작아진 걱정이 ${S.items.filter(less).length}개 있어.`:''}</p></div>
   <div id="bel">${S.me==='girl'?tint(INSIDE,PINK).replace('</svg>','<g transform="translate(262 62) rotate(18) scale(1.15)">'+YBOW+'</g></svg>'):INSIDE}${h.length?'':'<p>텅 비었어.<br>꼬르륵, 배고파.</p>'}${lay(h.slice(-24)).map((u,i)=>`<button class="wb${only&&only!==u.x.s?' dim':''}" data-a="item" data-v="${E(u.x.id)}" aria-label="${SIZE[u.x.s]}: ${E(u.x.t)}" style="left:${(u.a-u.r)/3.9}%;top:${(u.b-u.r)/3.96}%;width:${u.r*2/3.9}%">${FACE(COL[u.x.s]).replace('<svg ',`<svg style="animation-delay:-${i*.7%5}s" `)}</button>`).join('')}<div class="in2">${out.slice(-7).map(gem).join('')}</div></div>
   <div class="chips" role="group" aria-label="걱정 크기로 골라 보기">${[1,2,3,4,5].map(n=>`<button data-a="only" data-v="${n}" aria-pressed="${only===n}">${szl(n).replace(' 걱정','')} ${S.items.filter(x=>x.s===n).length}</button>`).join('')}</div>
   ${h.length>24?`<p class="soft">그림에는 최근 걱정 24개만 보여. 나머지는 아래 목록에 있어.</p>`:''}
   ${out.length?`<section class="card"><h3>${a.length?(n0*2>a.length?`걱정 ${a.length}개를 피하지 않고 끝까지 지켜봤어`:`결과가 나온 걱정 ${a.length}개 중에 ${a.length-n0}개는 걱정한 대로 되지 않았어`):`걱정 ${ok}개가 저절로 괜찮아졌어`}</h3><div class="dots">${out.slice(-60).map(gem).join('')}</div><p class="soft">색은 걱정의 크기야. 진주는 괜찮아졌거나 걱정한 대로 되지 않은 일${n0?', 조개는 정말 일어난 일':''}이야.${cop?` 일어난 일 가운데 ${cop}개도 잘 지나왔어.`:''}${a.length&&ok?` 저절로 괜찮아진 걱정도 ${ok}개 있어.`:''}</p></section>`:''}
   ${S.items.length?`<section class="card"><h3>지금까지 맡긴 걱정</h3><input id="find" type="search" placeholder="걱정 찾기" aria-label="걱정 찾기" value="${E(find)}"><div id="all">${all()}</div></section>`:`<button class="go" data-a="tab" data-v="sea">걱정 하나 먹여 주기</button>`}</div>`},
 rest(){return `<div class="in top"><h2>몸이 먼저 편해지면 마음도 따라와</h2>
-  <div id="air"><div id="ring"></div><p><span class="big" id="airt">준비되면 시작해</span><br><span id="airs">4초 들이쉬고 6초 내쉬기</span></p></div>
+  <div id="air"><div id="ring"></div><p><span class="big" id="airt" aria-live="polite">준비되면 시작해</span><br><span id="airs">4초 들이쉬고 6초 내쉬기</span></p></div>
   <div class="two" id="airb"><button class="go" data-a="air" data-v="6">1분 숨 쉬기</button><button data-a="air" data-v="18">3분 숨 쉬기</button></div>
   <section class="card" id="sense">${sense()}</section>
   <section class="card"><h3>유리병 쪽지</h3>${S.notes.length?`<p>엄마 아빠 고래가 와서 안아 주고, 너를 생각하며 쓴 쪽지 ${S.notes.length}개 가운데 하나를 보여 줄 거야.</p><button data-a="letter">안아 줘</button>`:'<p>유리병이 비었어. 가족이 설정에서 쪽지를 써 두면 힘들 때 하나씩 꺼내 볼 수 있어.</p><button data-a="set">쪽지 써 두기</button>'}${!ART&&BTL.on()?'<button data-a="mails">받은 유리병 편지 보기</button>':''}</section>
   <button data-a="help">사람에게 도움받고 싶어</button></div>`}};
+const less=x=>x.s0>x.s;
 const state=x=>x.st==='held'?'배 속에서 자는 중':x.st==='ok'?'이제 괜찮아짐':['일어나지 않음','걱정만큼은 아니었음','일어남'][x.res];
-const list=l=>l.length?`<ul class="ls">${l.map(x=>`<li><button data-a="item" data-v="${E(x.id)}">${gem(x)}<div>${E(x.t)}<small>${rel(D(new Date(x.at)))}, ${KIND[x.k]}, ${SIZE[x.s]}, ${state(x)}</small></div></button></li>`).join('')}</ul>`:'<p class="soft">여기에 맞는 걱정이 없어.</p>';
+const list=l=>l.length?`<ul class="ls">${l.map(x=>`<li><button data-a="item" data-v="${E(x.id)}">${gem(x)}<div>${E(x.t)}<small>${rel(D(new Date(x.at)))}, ${KIND[x.k]}, ${SIZE[x.s]}${less(x)?'(작아짐)':''}, ${state(x)}</small></div></button></li>`).join('')}</ul>`:'<p class="soft">여기에 맞는 걱정이 없어.</p>';
 const all=()=>list(S.items.filter(x=>(!only||x.s===only)&&(!find||(x.t+KIND[x.k]).includes(find))).slice().reverse().slice(0,200));
 
 /* 오감 찾기 */
 const SEN=[[5,'눈에 보이는 것'],[4,'몸에 닿는 것'],[3,'들리는 소리'],[2,'나는 냄새'],[1,'입안에서 느껴지는 맛']];let si=0,sc=0;
 const sense=()=>si>4?`<h3>다 찾았어. 지금 여기로 돌아왔네</h3><button data-a="sense0">한 번 더 하기</button>`:`<h3>${SEN[si][1]} ${SEN[si][0]}개 찾기</h3><p>${si?'찾을 때마다 하나씩 눌러.':'머릿속이 시끄러울 때 해 봐. 찾을 때마다 하나씩 눌러.'}</p><div class="beads">${Array.from({length:SEN[si][0]},(_,i)=>`<button data-a="bead" class="${i<sc?'y':''}" aria-label="${i<sc?'찾음':'하나 찾았어'}"></button>`).join('')}</div>`;
 
-/* 숨 쉬기 */
-let airT=[];
-const airStop=()=>{airT.forEach(clearTimeout);airT=[]};
-const breathe=n=>{airStop();const r=$('ring'),t=$('airt'),s=$('airs');$('airb').innerHTML='<button data-a="airx" style="grid-column:1/-1">그만하기</button>';
+const reSense=()=>{const s=$('sense');s.innerHTML=sense();(s.querySelector('.beads button:not(.y)')||s.querySelector('button'))?.focus({preventScroll:true})};
+
+/* 숨 쉬기. 하는 동안에는 화면이 꺼지지 않게 한다 */
+let airT=[],wl=null,wn=0;
+const airStop=()=>{airT.forEach(clearTimeout);airT=[];wn++;wl?.release().catch(()=>{});wl=null};
+const awake=()=>{const n=wn;navigator.wakeLock?.request('screen').then(l=>{if(n===wn)wl=l;else l.release()}).catch(()=>{})};
+const breathe=n=>{airStop();awake();const r=$('ring'),t=$('airt'),s=$('airs');$('airb').innerHTML='<button data-a="airx" style="grid-column:1/-1">그만하기</button>';
   $('air').scrollIntoView({block:'nearest'});
   const at=(ms,f)=>airT.push(setTimeout(()=>{if($('ring')===r)f()},ms));
   const step=(a,sec,big,i)=>{at(a*1000,()=>{r.style.transition=`transform ${sec}s ease-in-out`;r.style.transform=`scale(${big?1.150:.45})`;t.textContent=big?'들이쉬기':'천천히 내쉬기'});for(let k=0;k<sec;k++)at((a+k)*1000,()=>s.textContent=`${sec-k}초, ${n}번 중 ${i+1}번째`)};
@@ -361,19 +374,21 @@ const hug=then=>{const f=$('fam'),say=t=>{$('say').textContent=t};if(!f)return t
   at(4300,()=>{f.className='in';say('우리 식구 모두 네 편이야.')});
   at(4900,()=>{f.className='in turn'});at(5250,()=>{f.className='in turn gone'});at(6350,()=>hugEnd?.())};
 
-const render=top=>{airStop();hugOff();const m=$('main'),y=m.scrollTop;m.innerHTML=V[tab]();m.scrollTop=top?0:y;
-  $('nav').innerHTML=TABS.map(([i,t,p])=>`<button data-a="tab" data-v="${i}" ${tab===i?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>${t}</button>`).join('')};
-const go=t=>{tab=t;word=note='';try{history.replaceState(null,'','#'+t)}catch{}render(true)};
+const render=top=>{airStop();hugOff();const m=$('main'),y=m.scrollTop,f=document.activeElement?.closest?.('main [data-a],nav [data-a]'),fa=f?.dataset.a,fv=f?.dataset.v;m.innerHTML=V[tab]();m.scrollTop=top?0:y;
+  $('nav').innerHTML=TABS.map(([i,t,p])=>`<button data-a="tab" data-v="${i}" ${tab===i?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>${t}</button>`).join('');
+  // 화면을 새로 그려도 키보드와 화면 낭독기의 자리를 지킨다
+  if(f)[...document.querySelectorAll('main [data-a],nav [data-a]')].find(b=>b.dataset.a===fa&&b.dataset.v===fv)?.focus({preventScroll:true})};
+const go=t=>{tab=t;word=note=act='';try{history.replaceState(null,'','#'+t)}catch{}render(true)};
 let tt;const toast=(m,undo)=>{const e=$('toast');e.innerHTML=`<span style="padding:8px 8px 8px 0">${E(m)}</span>${undo?'<button data-a="undo">되돌리기</button>':''}`;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,undo?7000:3500);back0=undo||null};
 let back0=null;
 const snap=()=>{const j=JSON.stringify(S);return()=>{S=fix(JSON.parse(j));save();render()}};
 
 /* ── 창 ── */
-let dv=null;
-const dlg=(h,kind)=>{dv=kind||null;$('dlgin').innerHTML=h;const d=$('dlg');if(!d.open)d.showModal();d.scrollTop=0};
+let dv=null,cur='';
+const dlg=(h,kind)=>{dv=kind||null;$('dlgin').innerHTML=h;const d=$('dlg');if(!d.open)d.showModal();d.scrollTop=0;d.setAttribute('aria-label',d.querySelector('h2')?.textContent||'걱정 살펴보기')};
 const X='<button data-a="close">닫기</button>';
-const HELP=[['청소년상담','1388','친구, 학교, 가족, 마음 고민 무엇이든. 24시간. 휴대폰은 지역번호를 먼저 눌러. (예: 서울 02-1388)',0],['자살예방상담','109','죽고 싶거나 사라지고 싶은 마음이 들 때. 24시간',1],['학교폭력 신고','117','맞거나 괴롭힘, 따돌림, 협박을 당할 때',1],['경찰','112','지금 바로 위험할 때',1]];
-const help=big=>dlg(`<h2>${big?'이 걱정은 고래 혼자 맡으면 안 될 것 같아':'사람에게 도움받기'}</h2><p>${big?'많이 힘들었겠다. 적어 줘서 고마워. 네 잘못이 아니야. 지금 믿을 수 있는 어른에게 이 화면을 보여 주거나, 아래로 전화해 줘.':'며칠째 잠이 안 오거나 밥맛이 없거나 학교 가기가 힘들면, 혼자 참을 일이 아니야. 부모님이나 선생님께 먼저 말해 봐. 말하기 어려우면 여기에 해도 돼.'}</p><div>${HELP.map(([a,b,c,l])=>`<${l?`a href="tel:${b}"`:'div'} class="tel"><span><b>${a}</b><br><span class="soft">${c}</span></span><span class="big">${b}</span></${l?'a':'div'}>`).join('')}</div>${X}`);
+const HELP=[['청소년상담','1388','친구, 학교, 가족, 마음 고민 무엇이든. 24시간. 휴대폰은 지역번호를 먼저 눌러. (예: 서울 02-1388) 카카오톡은 청소년상담1388 채널로.',0],['자살예방상담','109','죽고 싶거나 사라지고 싶은 마음이 들 때. 24시간',1],['학교폭력 신고','117','맞거나 괴롭힘, 따돌림, 협박을 당할 때',1],['경찰','112','지금 바로 위험할 때',1]];
+const help=big=>dlg(`<h2>${big?'이 걱정은 고래 혼자 맡으면 안 될 것 같아':'사람에게 도움받기'}</h2><p>${big?'많이 힘들었겠다. 적어 줘서 고마워. 네 잘못이 아니야. 지금 믿을 수 있는 어른에게 이 화면을 보여 주거나, 아래로 전화해 줘.':'며칠째 잠이 안 오거나 밥맛이 없거나 학교 가기가 힘들면, 혼자 참을 일이 아니야. 부모님이나 선생님께 먼저 말해 봐. 말하기 어려우면 여기에 해도 돼.'}</p><div>${HELP.map(([a,b,c,l])=>`<${l?`a href="tel:${b}"`:'div'} class="tel"><span><b>${a}</b><br><span class="soft">${c}</span></span><span class="big">${b}</span></${l?'a':'div'}>`).join('')}</div><a class="btn" href="sms:1388">전화가 어려우면 1388에 문자 쓰기</a>${X}`);
 const mailL=()=>{const l=BTL.list();return l.length?`<ul class="ls">${l.map(x=>`<li style="padding:12px 0"><p style="white-space:pre-wrap">${x.read_at?E(x.body):'아직 열지 않은 유리병이야. 바다에서 눌러 봐.'}</p><small>${E(jo(x.from,'이','가'))} 보냄, ${BTL.when(x.made_at)}${x.heart?', 하트 보냄':''}</small></li>`).join('')}</ul>`:'<p>아직 받은 편지가 없어. 엄마 아빠가 유리병을 띄우면 바다로 떠내려올 거야.</p>'};
 const setv=()=>dlg(`<h2>설정</h2>
  <div class="stk" role="group" aria-label="내 고래 고르기"><span>내 고래 고르기</span><div class="two"><button class="pick" data-a="me" data-v="son" aria-pressed="${S.me!=='girl'}">${PLAIN}아들 고래</button><button class="pick" data-a="me" data-v="girl" aria-pressed="${S.me==='girl'}">${GIRL}딸 고래</button></div></div>
@@ -385,21 +400,22 @@ const setv=()=>dlg(`<h2>설정</h2>
  <p>걱정을 억지로 없애려고 하면 오히려 더 떠오르기 쉬워요. 이 앱은 걱정을 <b>글로 꺼내 고래 배 속에 넣어 두고, 내킬 때 구경하면서 어떻게 됐는지 남기게</b> 해 줘요.</p>
  <p>"걱정하지 마" 대신 "그게 걱정됐구나. 고래한테 줄까?"라고 말해 주세요.</p>
  <p>가끔 같이 뱃속을 구경하면서 "이 걱정은 어떻게 됐어?" 하고 물어봐 주세요. 걱정한 대로 되지 않은 일이 쌓이면 다음 걱정을 견디기가 쉬워져요.</p>
+ <p>맡긴 지 사흘이 지난 걱정은 바다 화면에서 하루에 하나만 다시 물어봐요. 아이가 보낸 걱정에 '그냥 들어 주세요'라고 적혀 있으면 해결책보다 먼저 들어 주세요.</p>
  <p>적은 걱정은 이 기기에만 저장돼요. 몰래 보지 않겠다고 약속해 주시면 아이가 더 솔직하게 적어요.</p>
  <p>이 앱은 치료를 대신하지 않아요. 걱정 때문에 잠, 식사, 등교가 2주 넘게 힘들면 학교 상담실(위클래스)이나 소아청소년정신과에 상의해 주세요.</p></details>
- <details><summary>기록 옮기기와 지우기</summary><div class="stk"><p class="soft">휴대폰을 바꿀 때 복사해서 새 앱에 붙여 넣으면 돼. 브라우저 기록을 지우면 걱정 기록도 사라지니 가끔 복사해 두자.</p><button data-a="copy">내 기록 복사하기</button><textarea id="imp" rows="2" aria-label="옮길 기록" placeholder="복사한 기록을 여기에 붙여 넣기"></textarea><button data-a="imp">이 기록으로 바꾸기</button><button data-a="wipe">기록 모두 지우기</button></div></details>
+ <details><summary>기록 옮기기와 지우기</summary><div class="stk"><p class="soft">휴대폰을 바꾸거나 브라우저 기록을 지우면 걱정 기록도 사라져. 가끔 파일로 저장해 두자. 파일에는 걱정 내용이 그대로 들어 있으니 나만 보는 곳에 둬.</p>${ART?'':'<button data-a="file">내 기록 파일로 저장하기</button>'}<button data-a="copy">내 기록 복사하기</button><label for="impf">저장한 파일로 되살리기</label><input id="impf" type="file" accept=".txt,text/plain"><textarea id="imp" rows="2" aria-label="옮길 기록" placeholder="복사한 기록을 여기에 붙여 넣기"></textarea><button data-a="imp">이 기록으로 바꾸기</button><button data-a="wipe">기록 모두 지우기</button></div></details>
  <button data-a="help">도움받을 곳 보기</button><button class="go" data-a="close">다 됐어</button>`,'set');
-const item=x=>dlg(`<p class="soft">맡긴 날 ${rel(D(new Date(x.at)))}, ${KIND[x.k]}, ${state(x)}</p><textarea id="ed" rows="3" maxlength="500" aria-label="걱정 내용">${E(x.t)}</textarea>
- <div><label for="es" class="sp"><span>${x.st==='held'?'지금은 얼마나 커?':'걱정의 크기'}</span><b id="esv">${szl(x.s)}</b></label><input type="range" id="es" min="1" max="5" step="1" value="${x.s}" style="--c:${COL[x.s]}"></div>
+const item=x=>{cur=x.id;dlg(`<p class="soft">맡긴 날 ${rel(D(new Date(x.at)))}, ${KIND[x.k]}, ${state(x)}${less(x)?`. 처음엔 ${SIZE[x.s0]}이었는데 작아졌어`:''}</p><textarea id="ed" rows="3" maxlength="500" aria-label="걱정 내용">${E(x.t)}</textarea>
+ <div><label for="es" class="sp"><span>${x.st==='held'?'지금은 얼마나 커?':'걱정의 크기'}</span><b id="esv">${szl(x.s)}</b></label><input type="range" id="es" min="1" max="5" step="1" value="${x.s}" aria-valuetext="${SIZE[x.s]}" style="--c:${COL[x.s]}"></div>
  <details ${x.act||x.note?'open':''}><summary>걱정에게 해 줄 것이 있다면</summary><div class="stk"><label for="ea">내가 할 수 있는 작은 일</label><input id="ea" maxlength="200" value="${E(x.act)}" placeholder="예) 발표 첫 문장만 세 번 읽기"><label for="en">친한 친구의 걱정이라면 해 줄 말</label><textarea id="en" rows="2" maxlength="400">${E(x.note)}</textarea></div></details>
  ${x.st==='held'?`<section class="card"><h3>이 걱정, 어떻게 됐어?</h3><p class="soft">아직 모르면 그냥 재워 둬도 돼.</p><div class="stk"><button data-a="ok" data-v="${E(x.id)}">이제 괜찮아졌어</button>${['걱정한 일은 안 일어났어','조금 있었지만 걱정만큼은 아니었어','정말 일어났어'].map((t,i)=>`<button data-a="res${i}" data-v="${E(x.id)}">${t}</button>`).join('')}</div></section>`:`<button data-a="again" data-v="${E(x.id)}">다시 배 속에 넣기</button>`}
- <button class="go" data-a="edit" data-v="${E(x.id)}">다 봤어</button><div class="two"><button data-a="show" data-v="${E(x.id)}">부모님께 보여 줄래</button><button data-a="del" data-v="${E(x.id)}">지우기</button></div>`);
+ <button class="go" data-a="edit" data-v="${E(x.id)}">다 봤어</button><div class="two"><button data-a="show" data-v="${E(x.id)}">부모님께 보여 줄래</button><button data-a="del" data-v="${E(x.id)}">지우기</button></div>`,'item')};
 // 모든 쪽지를 한 번씩 본 뒤에 다시 돈다
 const paper=t=>{note=t;render(true);const r=$('four').getBoundingClientRect(),o=r.bottom-$('main').getBoundingClientRect().bottom+12;if(o>0)$('main').scrollTo({top:o,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
 const letter=()=>{nl=mail()[0]||null;if(nl){BTL.mark(nl.id);return paper(nl.body)}let l=S.notes.filter(n=>!S.seen.includes(n.id));if(!l.length){const last=S.seen.at(-1);S.seen=[];l=S.notes.filter(n=>n.id!==last);if(!l.length)l=S.notes}if(!l.length)return;
   const n=l[Math.floor(Math.random()*l.length)];S.seen.push(n.id);save();paper(say1(n))};
 const copy=async(t,m)=>{try{await navigator.clipboard.writeText(t);toast(m)}catch{toast('복사하지 못했어. 화면을 직접 보여 줘.')}};
-const HARD=/죽고\s*싶|죽었으면|죽어\s*버|죽을래|죽을까|자살|자해|손목을?\s*(긋|그었)|살기\s*싫|살고\s*싶지|사라지고\s*싶|없어지고\s*싶|(내가|나만)\s*(없어지|없어졌|사라지|사라졌|없으)|때리|때려|때렸|때릴|얻어\s*맞|맞고\s*(있|왔|다녀)|협박|괴롭|왕따|따돌|은따|성폭|성추행|몸\s*사진/;
+const HARD=/죽고\s*싶|죽었으면|죽어\s*버|죽을래|죽을까|자살|자해|죽는\s*게\s*(더\s*)?(낫|나아|나을)|그만\s*살고|목을?\s*(매|맬|맸)|뛰어\s*내리고|손목을?\s*(긋|그었)|살기\s*싫|살고\s*싶지|사라지고\s*싶|없어지고\s*싶|(내가|나만)\s*(없어지|없어졌|사라지|사라졌|없으)|때리|때려|때렸|때릴|얻어\s*맞|맞고\s*(있|왔|다녀)|협박|괴롭|왕따|따돌|은따|성폭|성추행|몸\s*사진/;
 
 /* 고래가 삼키는 장면 */
 const eat=(txt,size,from,then)=>{const m=$('main');m.scrollTo({top:0});const w=$('whale');if(!w)return then();
@@ -412,27 +428,31 @@ const eat=(txt,size,from,then)=>{const m=$('main');m.scrollTo({top:0});const w=$
 
 const feed=()=>{const t=S.draft.t.trim(),ta=$('wt');if(!t){ta.focus();return toast('한 줄만 적어 줘도 돼.')}
   const u=snap(),from=ta.getBoundingClientRect(),z=+S.draft.s;ta.blur();
-  S.items.push({id:uid(),t,k:+S.draft.k,s:z,at:+now(),st:'held',res:0,act:'',note:'',did:''});S.draft={t:'',k:6,s:3};save();ta.value='';
-  eat(t,z,from,()=>{note='';word=HARD.test(t)?'말해 줘서 고마워. 이건 믿을 수 있는 어른과 같이 들자.':'꿀꺽. 배 속에 잘 넣어 뒀어. 이제 잊어버려도 돼.';if(tab==='sea'){render();$('whale').classList.add('calm')}
+  const id=uid(),k=+S.draft.k;S.items.push({id,t,k,s:z,at:+now(),st:'held',res:0,act:'',note:'',did:''});S.draft={t:'',k:6,s:3};save();ta.value='';
+  eat(t,z,from,()=>{note='';word=HARD.test(t)?'말해 줘서 고마워. 이건 믿을 수 있는 어른과 같이 들자.':past(k)||'꿀꺽. 배 속에 잘 넣어 뒀어. 이제 내가 데리고 있을게.';act=HARD.test(t)?'':id;if(tab==='sea'){render();$('whale').classList.add('calm')}
     if(HARD.test(t))help(true);else toast('고래가 걱정을 삼켰어.',u)})};
 // 걱정 창에서 고친 내용을 담는다
-const keep=v=>{const x=get(v),t=$('ed').value.trim();if(t)x.t=t;x.s=+$('es').value;x.act=$('ea').value.trim();if(!x.act)x.did='';x.note=$('en').value.trim();return x};
+const keep=v=>{const x=get(v),t=$('ed').value.trim();if(t)x.t=t;const z=+$('es').value;if(z!==x.s&&!x.s0)x.s0=x.s;x.s=z;x.act=$('ea').value.trim();if(!x.act)x.did='';x.note=$('en').value.trim();return x};
 const over=(v,o,m,u)=>{Object.assign(get(v),o,{end:day(0)});save();$('dlg').close();render();toast(m,u)};
 let undoC=null;
 
 // 처음부터 들어 있는 쪽지의 '아들'은 딸 고래를 고르면 '딸'로 보인다
 const say1=n=>S.me==='girl'&&LETTERS.includes(n.t)?n.t.replace('아들이','딸이'):n.t;
+const WANT=[['그냥 들어 줘','해결해 주지 않아도 돼요. 그냥 들어 주세요.'],['같이 방법을 찾아 줘','어떻게 하면 좋을지 같이 생각해 주세요.'],['말없이 안아 줘','지금은 말하기 어려워요. 그냥 안아 주세요.']];
+const send=async(v,i)=>{const t=`요즘 이런 걱정이 있어요.\n"${get(v).t}"\n${WANT[i][1]}`;$('dlg').close();if(!ART&&navigator.share){try{await navigator.share({text:t});return}catch(e){if(e.name==='AbortError')return}}copy(t,'복사했어. 부모님께 보내는 메시지에 붙여 넣어.')};
 const A={
 me(v){S.me=v;note='';save();render();setv();document.querySelector('.pick[data-v='+v+']').focus()},
 tab:v=>go(v),kind:v=>{S.draft.k=+v;save();for(const b of document.querySelectorAll('[data-a=kind]'))b.setAttribute('aria-pressed',b.dataset.v===v)},
+act(){const x=get(act),t=$('qa').value.trim();if(!t)return $('qa').focus();act='';if(x){x.act=t;word='좋아. 아래에 적어 뒀어. 하고 나면 눌러 줘.'}save();render();if(HARD.test(t))help(true)},noact(){act='';render()},
+look(v){S.ask=day(0);save();render();item(get(v))},later(v){get(v).nx=day(3);S.ask=day(0);save();render();toast('그래, 더 재워 둘게.')},
 only(v){only=only===+v?0:+v;render()},
 calm(){go('rest');breathe(6)},air:v=>breathe(+v),airx(){airBtns();$('ring').style.transform='';$('airt').textContent='준비되면 시작해';$('airs').textContent='4초 들이쉬고 6초 내쉬기'},
 set:setv,help(){help()},close(){$('dlg').close()},undo(){const f=back0;$('toast').hidden=true;back0=null;word='';f?.()},
 letter(){if(hugEnd)return hugEnd();$('toast').hidden=true;if(tab!=='sea')go('sea');else if(note){note='';render(true)}hug(letter)},heart(){if(!nl)return;BTL.mark(nl.id,true);nl={...nl,heart:true};const b=document.querySelector('[data-a=heart]');b.disabled=true;b.textContent='하트를 보냈어';toast(`${nl.from}에게 하트가 날아갔어.`)},
 mails(){dlg(`<h2>받은 유리병 편지</h2>${mailL()}${X}`)},skip(){hugEnd?.()},
 did(v){const x=get(v);x.did=x.did?'':day(0);save();if(x.did)word='해냈네. 걱정 대신 행동을 했어.';render()},
-bead(){if(++sc>=SEN[si][0]){si++;sc=0}$('sense').innerHTML=sense()},sense0(){si=sc=0;$('sense').innerHTML=sense()},
-item:v=>item(get(v)),edit(v){keep(v);save();$('dlg').close();render()},
+bead(){if(++sc>=SEN[si][0]){si++;sc=0}reSense()},sense0(){si=sc=0;reSense()},
+item:v=>item(get(v)),edit(v){const all=x=>[x.t,x.act,x.note].join('\n'),was=HARD.test(all(get(v))),x=keep(v);save();$('dlg').close();render();if(!was&&HARD.test(all(x)))help(true)},
 ok(v){const u=snap();keep(v);over(v,{st:'ok'},'걱정이 스르르 진주가 됐어.',u)},
 res0(v){const u=snap();keep(v);over(v,{st:'done',res:0},'걱정이 진주가 됐어.',u)},
 res1(v){const u=snap();keep(v);over(v,{st:'done',res:1},'걱정보다 작은 일이었네. 진주가 됐어.',u)},
@@ -441,21 +461,27 @@ cope1(v){over(v,{st:'done',res:2,cope:1},'걱정보다 네가 더 셌네.',undoC
 cope3(v){over(v,{st:'done',res:2,cope:3},'말해 줘서 고마워.');help()},
 again(v){keep(v);over(v,{st:'held',res:0,cope:0},'다시 배 속에 넣었어.')},
 del(v){const u=snap();S.items=S.items.filter(x=>x.id!==v);save();$('dlg').close();render();toast('걱정을 지웠어.',u)},
-async show(v){const x=keep(v),t=`요즘 이런 걱정이 있어요.\n"${x.t}"\n같이 얘기해 주세요.`;save();$('dlg').close();render();if(!ART&&navigator.share){try{await navigator.share({text:t});return}catch(e){if(e.name==='AbortError')return}}copy(t,'복사했어. 부모님께 보내는 메시지에 붙여 넣어.')},
+show(v){const x=keep(v);save();render();dlg(`<h2>부모님이 어떻게 해 주면 좋겠어?</h2><p class="q">${E(x.t)}</p><div class="stk">${WANT.map((w,i)=>`<button data-a="send${i}" data-v="${E(v)}">${w[0]}</button>`).join('')}</div>${X}`)},
+send0:v=>send(v,0),send1:v=>send(v,1),send2:v=>send(v,2),
 addnote(){const t=S.nd.trim();if(!t)return $('nt').focus();const n=S.notes.find(n=>n.id===S.ne);if(n)n.t=t;else S.notes.push({id:uid(),t});S.nd=S.ne='';save();setv();$('nl').open=true;toast('유리병에 넣었어요.')},
 ednote(v){S.ne=v;S.nd=say1(S.notes.find(n=>n.id===v));save();setv();$('nt').focus()},
 delnote(v){S.notes=S.notes.filter(n=>n.id!==v);if(S.ne===v)S.nd=S.ne='';save();setv();if($('nl'))$('nl').open=true},
 copy(){$('dlg').close();copy('WHALE1:'+JSON.stringify(S),'기록을 복사했어. 메모 앱에 붙여 두면 돼.')},
+file(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['WHALE1:'+JSON.stringify(S)],{type:'text/plain'}));a.download='걱정고래-기록-'+day(0)+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);$('dlg').close();toast('기록 파일을 만들었어.')},
 imp(){const t=$('imp').value.trim();let o;try{if(!t.startsWith('WHALE1:'))throw 0;o=JSON.parse(t.slice(7));if(!Array.isArray(o.items))throw 0}catch{$('dlg').close();return toast('걱정고래에서 복사한 기록이 아니야.')}
   const u=snap();S=fix(o);save();$('dlg').close();render(true);toast('기록을 옮겼어.',u)},
 wipe(){dlg(`<h2>기록을 모두 지울까?</h2><p>걱정 ${S.items.length}개가 사라지고, 유리병 쪽지는 처음 들어 있던 ${LETTERS.length}개로 돌아가.</p><div class="two"><button data-a="wipe2">모두 지우기</button><button class="go" data-a="close">그대로 둘래</button></div>`)},
 wipe2(){const u=snap();S=fix({me:S.me});only=0;find='';save();$('dlg').close();go('sea');toast('모두 지웠어.',u)}};
-document.addEventListener('click',e=>{if(e.target===$('dlg'))return $('dlg').close();const b=e.target.closest('[data-a]');if(b&&A[b.dataset.a])A[b.dataset.a](b.dataset.v)});
-document.addEventListener('submit',e=>{e.preventDefault();feed()});
+document.addEventListener('click',e=>{if(e.target===$('dlg'))return shut();const b=e.target.closest('[data-a]');if(b&&A[b.dataset.a])A[b.dataset.a](b.dataset.v)});
+document.addEventListener('submit',e=>{e.preventDefault();e.target.id==='actf'?A.act():feed()});
 document.addEventListener('input',e=>{const i=e.target.id,v=e.target.value;
-  if(i==='ws'||i==='es'){e.target.style.setProperty('--c',COL[v]);$(i+'v').innerHTML=szl(+v);if(i==='es')return;S.draft.s=+v}
+  if(i==='ws'||i==='es'){e.target.style.setProperty('--c',COL[v]);$(i+'v').innerHTML=szl(+v);e.target.setAttribute('aria-valuetext',SIZE[v]);if(i==='es')return;S.draft.s=+v}
   else if(i==='wt')S.draft.t=v;else if(i==='nt')S.nd=v;else if(i==='nm')S.name=v.trim();
   else if(i==='find'){find=v.trim();$('all').innerHTML=all();return}else return;save()});
+// 바깥을 누르거나 뒤로 가도 걱정 창에서 적던 내용은 남긴다
+const shut=()=>dv==='item'&&get(cur)?A.edit(cur):$('dlg').close();
+document.addEventListener('change',async e=>{const f=e.target.id==='impf'&&e.target.files[0];if(!f)return;try{$('imp').value=await f.text()}catch{return toast('파일을 읽지 못했어.')}A.imp()});
+$('dlg').addEventListener('cancel',e=>{if(e.target===$('dlg')&&dv==='item'){e.preventDefault();shut()}});
 $('dlg').addEventListener('close',()=>{if(dv==='set')render();dv=null});
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(V[h]&&h!==tab)go(h)});
 // 다시 열었을 때 날짜가 바뀌었으면 화면을 새로 그린다
@@ -463,7 +489,8 @@ let seen='';const fresh=()=>{const k=day(0);if(seen&&k!==seen&&!$('dlg').open&&!
 setInterval(fresh,20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)fresh()});
 addEventListener('storage',e=>{if(e.key===KEY){try{S=fix(JSON.parse(e.newValue));if(!hugEnd&&!$('dlg').open&&!/TEXTAREA|INPUT/.test(document.activeElement?.tagName))render()}catch{}}});
 if(!ART)BTL.start({place:'whale',cls:['go',''],cb:()=>{const w=$('bw');if(w&&!hugEnd){w.innerHTML=btlH();if(!word)$('say').textContent=hello()}}});
-const boot=d=>{if(d&&V[d.tab])tab=d.tab;render(true);fresh()};
+const boot=d=>{if(d&&V[d.tab])tab=d.tab;render(true);fresh();if(broken)toast('지난 기록을 읽지 못했어. 원본은 남겨 뒀으니 부모님께 알려 줘.')};
+if(!ART&&S.items.length)navigator.storage?.persist?.().catch(()=>{});
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({tab}));hot?.ready?hot.ready(boot):boot(hot?.data);
 if(!ART&&'serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
